@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a6a70">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UTI calc">
+<link rel="stylesheet" href="app.css?v=96ca54800b">
+
+<title>Guia de Infusões da UTI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: barra fixa de peso + busca; seções por cenário clínico; cada droga é um cartão com etiqueta no padrão de cor de seringa */
+:root{
+  --bg:#eef2f4; --card:#ffffff; --fg:#14202a; --muted:#56656f; --line:#d5dde2;
+  --accent:#0a6a70; --accent-soft:#dcefef;
+  --warn-bg:#fff3d1; --warn-fg:#614300; --warn-line:#e8c766;
+  --out-bg:#e7f3f1; --out-fg:#0a4f53;
+  --l-yel:#f3d33b; --l-ora:#f2892a; --l-blu:#4fa3dd; --l-red:#ff5a4f; --l-vio:#b07bd9; --l-grn:#56b15b; --l-gry:#a9b3bb; --l-ink:#14202a;
+  --f-disp:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1418; --card:#162027; --fg:#e4ebee; --muted:#93a2ab; --line:#2a3741;
+  --accent:#55b9bf; --accent-soft:#17343a;
+  --warn-bg:#352a0e; --warn-fg:#f2d27c; --warn-line:#6b5418;
+  --out-bg:#123034; --out-fg:#9fe0e3; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1418; --card:#162027; --fg:#e4ebee; --muted:#93a2ab; --line:#2a3741;
+  --accent:#55b9bf; --accent-soft:#17343a;
+  --warn-bg:#352a0e; --warn-fg:#f2d27c; --warn-line:#6b5418;
+  --out-bg:#123034; --out-fg:#9fe0e3; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.45;margin:0}
+.wrap{max-width:1100px;margin:0 auto;padding-inline:16px;padding-block:0 48px}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-block:10px;display:grid;gap:8px}
+.row1{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-family:var(--f-disp);font-size:1.25rem;margin:0;letter-spacing:.01em;flex:1 1 180px}
+.peso{display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid var(--accent);border-radius:8px;padding:4px 10px}
+.peso label{font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.peso input{width:4.5em;font:600 1.3rem var(--f-mono);border:0;background:transparent;color:var(--fg);text-align:right}
+.peso span{font:600 1rem var(--f-mono)}
+input,select,button{font:inherit;color:var(--fg)}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#q{flex:1 1 200px;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card)}
+nav.sec{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+nav.sec button{flex:0 0 auto;font-size:.8rem;color:var(--fg);border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 11px;cursor:pointer}
+nav.sec button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--card);font-weight:600}
+.intro{color:var(--muted);font-size:.85rem;max-width:70ch;margin:12px 0 0}
+section{scroll-margin-top:130px}
+h2{font-family:var(--f-disp);font-size:1.05rem;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin:28px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.lab{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:6px 10px;color:var(--l-ink);flex-wrap:wrap}
+.lab b{font-family:var(--f-disp);font-size:1.15rem;letter-spacing:.02em;text-transform:uppercase}
+.lab small{font:500 .72rem var(--f-mono)}
+.c-yel{background:var(--l-yel)} .c-ora{background:var(--l-ora)} .c-blu{background:var(--l-blu)} .c-red{background:var(--l-red)}
+.c-vio{background:var(--l-vio)} .c-grn{background:var(--l-grn)} .c-gry{background:var(--l-gry)}
+.c-vst{background:repeating-linear-gradient(-45deg,var(--l-vio) 0 10px,#d7bdee 10px 20px)}
+.body{padding:10px;display:grid;gap:9px;min-width:0}
+.uso{font-size:.88rem}
+.uso em{font-style:normal;font-weight:600;color:var(--accent)}
+.dil{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.82rem;border-top:1px dashed var(--line);padding-top:8px}
+.dil dt{color:var(--muted);text-transform:uppercase;font-size:.68rem;letter-spacing:.08em;padding-top:2px}
+.dil dd{margin:0;font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:0}
+.tag{display:inline-block;font:600 .65rem var(--f-body);text-transform:uppercase;letter-spacing:.08em;border-radius:3px;padding:1px 5px;margin-left:4px;vertical-align:1px}
+.t-inst{background:var(--accent-soft);color:var(--accent)} .t-sug{background:var(--warn-bg);color:var(--warn-fg)}
+.calc{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;background:var(--out-bg);border-radius:6px;padding:8px}
+.calc .in{display:flex;flex-direction:column;gap:2px;flex:1 1 130px;min-width:0}
+.calc .in label{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.calc .in div{display:flex;align-items:center;gap:6px}
+.calc input{width:5.5em;font:600 1rem var(--f-mono);padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--card)}
+.calc .u{font:.8rem var(--f-mono);color:var(--muted)}
+.out{flex:1 1 120px;text-align:right;color:var(--out-fg)}
+.out .v{font:600 1.6rem var(--f-mono);font-variant-numeric:tabular-nums;line-height:1.1}
+.out .v small{font-size:.85rem}
+.out .r{font:.75rem var(--f-mono)}
+.out .co{font:.75rem var(--f-mono)}
+.seg{display:flex;gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:max-content;font-size:.75rem}
+.seg button{border:0;background:var(--card);padding:3px 8px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--card)}
+.calc .sel{flex:1 1 100%;display:flex;flex-direction:column;gap:6px;min-width:0}
+.seg.ind{flex-wrap:wrap;width:auto;max-width:100%}
+.seg.ind button{border-right:1px solid var(--line)}
+ul.lines{margin:0;padding:0;list-style:none;display:grid;gap:4px;font-size:.85rem}
+ul.lines li{display:grid;grid-template-columns:1fr auto;gap:8px;border-bottom:1px solid var(--line);padding-bottom:3px;align-items:baseline}
+ul.lines li:last-child{border-bottom:0}
+ul.lines li span:last-child{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right;font-weight:600}
+ul.lines li.wide{grid-template-columns:1fr}
+ul.lines .cc{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
+.k{font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 2px}
+.cuid{font-size:.82rem;color:var(--muted);margin:0;padding-left:16px}
+.cuid li{margin:1px 0}
+.warn{background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);border-radius:4px;padding:6px 8px;font-size:.8rem}
+.warn b{text-transform:uppercase;font-size:.68rem;letter-spacing:.08em;display:block}
+.hidden{display:none}
+footer{margin-top:32px;font-size:.8rem;color:var(--muted);max-width:80ch}
+footer a{color:var(--accent)}
+footer ol{padding-left:18px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body data-page="infusoes">
+
+
+<div class="wrap">
+<header class="top">
+  <div class="row1">
+    <h1>Guia de Infusões da UTI</h1>
+    <div class="peso"><label for="w">Peso</label><input id="w" type="number" inputmode="decimal" min="1" max="300" step="0.1" value="70"><span>kg</span></div>
+  </div>
+  <div class="row1"><input id="q" type="search" placeholder="Buscar droga ou indicação (ex.: bradicardia, IOT, HIC)" aria-label="Buscar"></div>
+  <nav class="sec" id="nav"></nav>
+</header>
+<p class="intro">Peso inicial de 70 kg é exemplo. Escolha a situação clínica nas abas ou busque por nome; ajuste a dose no campo de cada droga: a vazão em mL/h para a bomba é recalculada. Drogas com bolus e infusão têm seletor <b>Bolus | Infusão</b>; no bolus, a página mostra os mL da seringa conforme o preparo indicado. Etiqueta colorida segue o código de cor de seringas de anestesia. <span class="tag t-inst">Padrão</span> = diluição da instituição; <span class="tag t-inst">Bula</span> = preparo do fabricante; <span class="tag t-sug">Sugestão</span> = proposta para droga sem diluição padrão. Ferramenta de apoio: confira sempre prescrição, rótulo e bula.</p>
+<div id="app"></div>
+<footer id="foot"></footer>
+</div>
+
+<script>
+const SECS=[
+ ["iot","Indução e IOT"],["sed","Sedação"],["ana","Analgesia"],["bnm","Bloqueio neuromuscular"],
+ ["dva","Vasopressores e inotrópicos"],["vdl","Vasodilatadores"],["acls","PCR e arritmias"],
+ ["neu","Mal epiléptico e HIC"],["trb","Trombólise"],["bro","Broncoespasmo"],["out","Metabólico e outros"]];
+
+/* bol: d = dose ou [min,max]; u = mg/kg | mcg/kg | mg | mcg; c = conc. do que vai na seringa, na mesma massa por mL; max = teto em massa
+   bp: preparo do bolus (mesmos campos de dil), exibido no modo bolus de droga que também tem infusão; pri:"bol" = abre no modo bolus */
+const D=[
+/* ---------- INDUÇÃO ---------- */
+{sec:"iot",cor:"yel",nome:"Etomidato",apr:"2 mg/mL · amp 10 mL (20 mg)",
+ uso:"<em>Indução de IOT</em> no paciente instável: pouco efeito hemodinâmico.",
+ dil:{sol:"Sem diluição (puro)",tipo:"inst"},
+ bol:[{t:"Indução",d:[0.2,0.3],u:"mg/kg",c:2,cu:"mg"}],
+ cui:["Dose única: suprime cortisol (inibe 11β-hidroxilase); não usar em infusão.","Mioclonias; dor na injeção.","Sem efeito analgésico: associar opioide."]},
+{sec:"iot",cor:"yel",nome:"Escetamina (cetamina S+)",apr:"50 mg/mL · amp 2 mL e 10 mL",
+ uso:"<em>Indução</em> em choque e asma grave (broncodilata, preserva drive). <em>Analgesia</em> poupadora de opioide, sedação adjuvante, <em>broncoespasmo refratário</em>, EME super-refratário.",
+ dil:{sol:"1 amp 10 mL (500 mg)",solv:"SG 5% 490 mL",vol:500,conc:1,cu:"mg",tipo:"inst"},
+ inf:{u:"mg/kg/h",min:0.05,max:1,def:0.1},
+ pri:"bol",bp:{sol:"2 mL (100 mg)",solv:"SF 0,9% 8 mL",vol:10,conc:10,cu:"mg",tipo:"sug"},
+ bol:[{t:"Indução",d:[0.5,1],u:"mg/kg",c:10,cu:"mg"},{t:"Analgesia",d:[0.05,0.15],u:"mg/kg",c:10,cu:"mg"}],
+ cui:["Escetamina tem cerca de 2× a potência da cetamina racêmica: doses de literatura com racêmica devem ser reduzidas à metade.","Delirium/reações de emergência, sobretudo em idosos após desmame; hipersalivação; hipertensão e taquicardia.","Pode deprimir o miocárdio no choque com catecolaminas esgotadas."],
+ alerta:"O texto institucional cita aumento de PIC. Revisões recentes não mostram aumento clinicamente relevante de PIC em paciente ventilado com PaCO₂ controlada; não é contraindicação absoluta na HIC."},
+{sec:"iot",cor:"red",nome:"Suxametônio (Quelicin)",apr:"100 mg ou 500 mg pó",
+ uso:"<em>Bloqueador despolarizante de início ultrarrápido</em> para sequência rápida de intubação. Infusão contínua só em situações específicas (bloqueio curto, procedimento).",
+ dil:{sol:"100 mg + 2 mL AD (50 mg/mL) ou 500 mg + 10 mL AD",solv:"SF 0,9% 48 mL (100 mg) ou 240 mL (500 mg)",tipo:"inst",extra:"2 mg/mL (50 mL ou 250 mL)",conc:2,cu:"mg"},
+ inf:{u:"mg/kg/min",min:0.04,max:0.07,def:0.04,faixa2:"Bula Quelicin: média 2,5–4,3 mg/min no adulto"},
+ pri:"bol",bp:{sol:"100 mg pó",solv:"AD ou SF 5 mL",vol:5,conc:20,cu:"mg",tipo:"sug",extra:"20 mg/mL (mesma conc. da apresentação pronta nos EUA)"},
+ bol:[{t:"SRI",d:[1,1.5],u:"mg/kg",c:20,cu:"mg",fr:100}],
+ cui:["Contraindicado: hipercalemia, queimado/trauma/imobilização >24–72 h, doença neuromuscular, rabdomiólise, história de hipertermia maligna.","Infusão: monitorar com estimulador de nervo (TOF) pelo risco de bloqueio fase II; bolsa de 100 mg dura ~20–35 min, a de 500 mg ~2–3 h; diluída, usar em até 24 h.","Bradicardia (sobretudo 2ª dose), aumento transitório de PIO e PIC, fasciculações; duração prolongada na deficiência de pseudocolinesterase."]},
+/* ---------- SEDAÇÃO ---------- */
+{sec:"sed",cor:"ora",nome:"Midazolam",apr:"5 mg/mL · amp 3 mL e 10 mL",
+ uso:"<em>Sedação contínua</em> (preferir alvo leve, RASS −2 a 0), <em>indução</em>, <em>estado de mal epiléptico</em> (1ª linha em bolus; infusão no EME refratário), abstinência alcoólica.",
+ dil:{sol:"150 mg (30 mL = 3 amp de 10 mL)",solv:"SF 0,9% 120 mL",vol:150,conc:1,cu:"mg",tipo:"inst"},
+ inf:{u:"mg/kg/h",min:0.02,max:0.2,def:0.05,faixa2:"EME refratário: 0,05–2 mg/kg/h (NCS)"},
+ bp:{sol:"Sedação/indução: 4 mL (20 mg)",solv:"SF 0,9% 16 mL",vol:20,conc:1,cu:"mg",tipo:"sug",extra:"1 mg/mL · EME e IM: puro 5 mg/mL"},
+ bol:[{t:"Sedação",d:[0.01,0.05],u:"mg/kg",c:1,cu:"mg"},{t:"Indução",d:[0.1,0.3],u:"mg/kg",c:1,cu:"mg"},{t:"EME (IV, puro)",d:0.2,u:"mg/kg",c:5,cu:"mg",max:10},{t:"EME sem acesso: IM (puro)",d:10,u:"mg",c:5,cu:"mg"}],
+ cui:["Metabólito ativo (α-hidroxi) acumula na disfunção renal; efeito pode persistir por dias após infusão prolongada (texto institucional: ~36 h).","Hipotensor leve; associado a delirium (PADIS prefere propofol ou dexmedetomidina).","Despertar diário."]},
+{sec:"sed",cor:"yel",nome:"Propofol 1%",apr:"10 mg/mL · amp 20 mL",
+ uso:"<em>Sedação contínua</em> de curta duração e despertar rápido; <em>indução</em>; reduz PIC e consumo cerebral de O₂ (útil na <em>HIC</em>); EME refratário.",
+ dil:{sol:"5 amp (100 mL) — não diluir",solv:"Puro, acesso exclusivo",vol:100,conc:10000,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:5,max:50,def:20},
+ bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
+ bol:[{t:"Indução",d:[1,2.5],u:"mg/kg",c:10,cu:"mg"}],
+ cui:["Hipotensão e bradicardia, sobretudo em bolus e hipovolemia.","Emulsão lipídica: ~1,1 kcal/mL; dosar triglicerídeos; trocar frasco e equipo a cada 12 h.","Síndrome de infusão do propofol (acidose, rabdomiólise, arritmia, IRA): risco com >4 mg/kg/h (≈67 mcg/kg/min) por >48 h."],
+ alerta:"O texto institucional cita aumento de PIC e PRIS após 72 h. O propofol reduz a PIC; o limiar descrito para PRIS é >4 mg/kg/h por mais de 48 h."},
+{sec:"sed",cor:"gry",nome:"Dexmedetomidina (Precedex)",apr:"100 mcg/mL · amp 2 mL (200 mcg) — conferir apresentação",
+ uso:"<em>Sedação leve/cooperativa</em>, <em>delirium agitado</em>, facilitar desmame de VM e VNI; sem depressão respiratória.",
+ dil:{sol:"1 amp 2 mL (200 mcg)",solv:"SF 0,9% 48 mL",vol:50,conc:4,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/h",min:0.2,max:0.7,def:0.4,faixa2:"Estudos usam até 1,4–1,5 mcg/kg/h"},
+ cui:["Hipotensão e bradicardia; evitar dose de ataque no instável.","Não serve como sedação profunda nem para BNM.","Não consta na lista de apresentações enviada."]},
+{sec:"sed",cor:"ora",nome:"Sedação conjugada (midazolam + fentanil)",apr:"Bolsa única",
+ uso:"<em>Sedoanalgesia contínua</em> em VM quando se opta por bolsa única.",
+ dil:{sol:"Midazolam 150 mg (30 mL) + fentanil 1.000 mcg (20 mL)",solv:"SF 0,9% 120 mL",vol:170,conc:0.88235,cu:"mg",tipo:"inst",extra:"Midazolam 0,882 mg/mL · fentanil 5,88 mcg/mL"},
+ inf:{u:"mg/kg/h",min:0.02,max:0.2,def:0.05,co:{nome:"fentanil",conc:5.88235,u:"mcg/kg/h"}},
+ cui:["Não permite titular analgesia e sedação separadamente; PADIS recomenda analgesia primeiro e sedação leve.","Mesmos cuidados de cada droga."]},
+{sec:"sed",cor:"yel",nome:"Tiopental",apr:"0,5 g e 1 g pó — na diluição padrão, fora da lista padronizada do HRR",
+ uso:"<em>HIC refratária</em> (coma barbitúrico), <em>EME super-refratário</em>, indução.",
+ dil:{sol:"1 g",solv:"SF 0,9% 40 mL",vol:40,conc:25,cu:"mg",tipo:"inst",extra:"25 mg/mL (bolus)"},
+ bol:[{t:"Indução",d:[3,5],u:"mg/kg",c:25,cu:"mg"},{t:"Manutenção (inst.)",d:[25,100],u:"mg",c:25,cu:"mg"}],
+ cui:["Hipotensão importante, imunossupressão, íleo, acúmulo (meia-vida prolongada).","Muito alcalino: necrose se extravasar."],
+ alerta:"Institucional: só bolus, não usar em BIC. Diretrizes de EME (NCS 2012) descrevem ataque de 2–7 mg/kg seguido de infusão de 0,5–5 mg/kg/h. Seguir a regra local e discutir com a farmácia."},
+{sec:"sed",cor:"ora",nome:"Diazepam",apr:"5 mg/mL · amp 2 mL (10 mg)",
+ uso:"<em>Estado de mal epiléptico</em> (1ª linha em bolus), abstinência alcoólica.",
+ dil:{sol:"4 mL (20 mg)",solv:"SF ou SG 246 mL",vol:250,conc:0.08,cu:"mg",tipo:"inst",extra:"0,08 mg/mL · institucional 0,5–1 mL/min"},
+ inf:{u:"mg/h",min:2.4,max:4.8,def:2.4},
+ pri:"bol",bp:{sol:"Puro, 5 mg/mL — não diluir para bolus (precipita)",tipo:"bula"},
+ bol:[{t:"EME (IV)",d:[0.15,0.2],u:"mg/kg",c:5,cu:"mg",max:10}],
+ cui:["Infusão: precipita e adsorve em PVC (usar equipo sem PVC); pouco usada hoje.","Metabólitos ativos de meia-vida longa; depressão respiratória."]},
+/* ---------- ANALGESIA ---------- */
+{sec:"ana",cor:"blu",nome:"Fentanil",apr:"50 mcg/mL · amp 2 mL e 10 mL",
+ uso:"<em>Analgesia contínua</em> em VM (analgesia primeiro), <em>pré-IOT</em>, analgesia de procedimento. Preferido na instabilidade e na DRC.",
+ dil:{sol:"50 mL (2.500 mcg = 5 amp de 10 mL)",solv:"SF 0,9% 50 mL",vol:100,conc:25,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/h",min:0.7,max:10,def:1},
+ bp:{sol:"Analgesia: 2 mL (100 mcg)",solv:"SF 0,9% 8 mL",vol:10,conc:10,cu:"mcg",tipo:"sug",extra:"10 mcg/mL · pré-IOT: puro 50 mcg/mL"},
+ bol:[{t:"Analgesia (diluído)",d:[0.35,0.5],u:"mcg/kg",c:10,cu:"mcg"},{t:"Pré-IOT (puro)",d:[1,3],u:"mcg/kg",c:50,cu:"mcg"}],
+ cui:["Não libera histamina; ~100× mais potente que morfina.","Lipofílico: acumula em infusão prolongada.","Íleo, tolerância e abstinência; rigidez torácica em bolus alto e rápido."]},
+{sec:"ana",cor:"blu",nome:"Morfina",apr:"10 mg/mL · amp 1 mL (e 0,2 mg/mL · 1 mL)",
+ uso:"<em>Analgesia contínua ou intermitente</em>; dispneia em cuidados de fim de vida; EAP (uso hoje restrito).",
+ dil:{sol:"10 amp (100 mg)",solv:"SF 0,9% 240 mL",vol:250,conc:0.4,cu:"mg",tipo:"inst"},
+ inf:{u:"mg/h",min:2,max:20,def:2},
+ bp:{sol:"1 amp 10 mg/mL (10 mg)",solv:"SF 0,9% 9 mL",vol:10,conc:1,cu:"mg",tipo:"sug"},
+ bol:[{t:"Bolus",d:[2,4],u:"mg",c:1,cu:"mg"}],
+ cui:["Libera histamina: prurido, hipotensão, broncoespasmo.","Metabólito ativo (M6G) acumula na disfunção renal.","Íleo paralítico."]},
+{sec:"ana",cor:"blu",nome:"Remifentanil",apr:"2 mg pó",
+ uso:"<em>Analgesia contínua</em> de titulação fina e despertar rápido (avaliação neurológica, desmame).",
+ dil:{sol:"2 mg reconstituído em 2 mL AD/SF",solv:"SF ou SG 38 mL",vol:40,conc:50,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:0.02,max:0.1,def:0.05,faixa2:"Bula (UTI): início 0,1–0,15 mcg/kg/min"},
+ cui:["Metabolismo por esterases: sem acúmulo, mas hiperalgesia e dor de rebote ao desligar; planejar analgesia de transição.","Bradicardia, rigidez muscular em bolus.","Seringa de 40 mL dura ~5 h a 8 mL/h."]},
+{sec:"ana",cor:"blu",nome:"Sufentanil",apr:"50 mcg/mL · amp 1 e 2 mL — fora da lista padronizada do HRR",
+ uso:"<em>Analgesia contínua</em> em VM (institucional: até 72 h).",
+ dil:{sol:"5 mL (250 mcg)",solv:"SF 0,9% 45 mL",vol:50,conc:5,cu:"mcg",tipo:"sug"},
+ inf:{u:"mcg/kg/h",min:0.2,max:2,def:0.3,faixa2:"Bula Sufenta (sedação prolongada em UTI): 0,2–2 mcg/kg/h"},
+ cui:["Muito potente; acumula em infusão prolongada; suspender antes da extubação (despertar levou 3–8 h nos estudos da bula).","0,5–5 mcg/kg é dose anestésica em bolus, não de infusão."]},
+{sec:"ana",cor:"blu",nome:"Alfentanil",apr:"0,5 mg/mL · amp 5 mL — fora da lista padronizada do HRR",
+ uso:"<em>Analgesia contínua</em> de curta ação.",
+ dil:{sol:"20 mL (10 mg)",solv:"SF ou SG 230 mL",vol:250,conc:0.04,cu:"mg",tipo:"inst"},
+ inf:{u:"mg/h",min:2,max:2,def:2},
+ cui:["Ampola: 0,544 mg/mL de cloridrato = 0,5 mg/mL de alfentanil base; a conta de 0,04 mg/mL usa a base."]},
+/* ---------- BNM ---------- */
+{sec:"bnm",cor:"red",nome:"Rocurônio",apr:"10 mg/mL · amp 5 mL (50 mg)",
+ uso:"<em>SRI</em> (alternativa ao suxametônio), <em>BNM contínuo</em> (SDRA grave, assincronia refratária, HIC, hipotermia com tremor).",
+ dil:{sol:"2 amp (100 mg)",solv:"SF 0,9% 90 mL",vol:100,conc:1,cu:"mg",tipo:"inst"},
+ opts:[{lab:"2 amp/100 mL"},{lab:"5 amp/250 mL",sol:"5 amp (250 mg)",solv:"SF 0,9% 225 mL",vol:250,conc:1,tipo:"sug"}],
+ inf:{u:"mg/kg/h",min:0.3,max:0.6,def:0.3},
+ pri:"bol",bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
+ bol:[{t:"SRI",d:1.2,u:"mg/kg",c:10,cu:"mg"},{t:"IOT eletiva",d:0.6,u:"mg/kg",c:10,cu:"mg"}],
+ cui:["Sempre com sedação profunda e analgesia; monitorar TOF.","Em 70 kg a 0,3 mg/kg/h: bolsa de 100 mg dura ~5 h, a de 250 mg ~12 h.","Acumula em disfunção hepática; sugamadex não padronizado no HRR."]},
+{sec:"bnm",cor:"red",nome:"Atracúrio",apr:"10 mg/mL · amp 2,5 mL e 5 mL",
+ uso:"<em>BNM contínuo</em>; preferido na disfunção renal ou hepática (eliminação de Hofmann).",
+ dil:{sol:"25 mL (250 mg)",solv:"SF 0,9% 225 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:5,max:10,def:5},
+ bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
+ bol:[{t:"IOT",d:[0.4,0.5],u:"mg/kg",c:10,cu:"mg"}],
+ cui:["Libera histamina (hipotensão, broncoespasmo em bolus rápido).","Laudanosina (convulsivante) acumula em infusão prolongada.","Sedação profunda obrigatória; monitorar TOF."]},
+/* ---------- DVA ---------- */
+{sec:"dva",cor:"vio",nome:"Noradrenalina",apr:"hemitartarato 2 mg/mL (= 1 mg/mL base) · amp 4 mL",
+ uso:"<em>Choque séptico</em> (vasopressor de 1ª linha, SSC 2021), choque distributivo e cardiogênico com hipotensão. Alvo inicial PAM ≥ 65 mmHg.",
+ dil:{sol:"2 amp (8 mL = 16 mg sal = 8 mg base)",solv:"SG 5% 92 mL",vol:100,conc:80,cu:"mcg",tipo:"inst",extra:"80 mcg/mL base · 160 mcg/mL sal"},
+ opts:[{lab:"dose em base"},{lab:"dose em sal",conc:160}],
+ inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.1},
+ cui:["Acesso central preferencial; periférico em veia calibrosa por curto prazo, vigiando extravasamento.","Isquemia digital/mesentérica e arritmias em doses altas.","Associar vasopressina quando nora em 0,25–0,5 mcg/kg/min (SSC)."],
+ alerta:"Hemitartarato 2 mg/mL = 1 mg/mL de base (bula). Doses de diretriz (SSC, AHA) são em base. Se a prescrição local estiver em sal, use o seletor: a vazão muda 2×."},
+{sec:"dva",cor:"vio",nome:"Noradrenalina concentrada",apr:"hemitartarato 2 mg/mL (= 1 mg/mL base) · amp 4 mL",
+ uso:"<em>Choque com dose alta</em> de vasopressor ou <em>restrição de volume</em>.",
+ dil:{sol:"10 amp (40 mL = 80 mg sal = 40 mg base)",solv:"SG 5% 160 mL",vol:200,conc:200,cu:"mcg",tipo:"inst",extra:"200 mcg/mL base · 400 mcg/mL sal"},
+ opts:[{lab:"dose em base"},{lab:"dose em sal",conc:400}],
+ inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.3},
+ cui:["Somente acesso central.","Troca de seringa/bolsa sem interrupção (bomba em paralelo)."]},
+{sec:"dva",cor:"vio",nome:"Vasopressina",apr:"20 UI/mL · amp 1 mL",
+ uso:"<em>Choque séptico</em>: 2º vasopressor para poupar noradrenalina. Choque vasoplégico. Não é mais recomendada na PCR.",
+ dil:{sol:"1 amp (20 UI)",solv:"SF 0,9% 99 mL",vol:100,conc:0.2,cu:"UI",tipo:"sug",extra:"0,2 UI/mL"},
+ inf:{u:"UI/min",min:0.01,max:0.04,def:0.03},
+ cui:["Dose fixa usual 0,03 UI/min (não titular como a nora).","Isquemia digital, mesentérica e coronária; hiponatremia."]},
+{sec:"dva",cor:"vio",nome:"Adrenalina — infusão",apr:"1 mg/mL · amp 1 mL",
+ uso:"<em>Choque</em> refratário ou com disfunção miocárdica, <em>anafilaxia</em> refratária, <em>bradicardia sintomática</em> refratária à atropina (AHA).",
+ dil:{sol:"4 amp (4 mg)",solv:"SF 0,9% ou SG 5% 246 mL",vol:250,conc:16,cu:"mcg",tipo:"sug",extra:"16 mcg/mL"},
+ inf:{u:"mcg/kg/min",min:0.01,max:0.5,def:0.05},
+ esq:w=>[["Bradicardia: 2–10 mcg/min",r(2*60/16)+"–"+r(10*60/16)+" mL/h"],["Anafilaxia: 0,5 mg IM (vasto lateral)","0,5 mL puro"]],
+ cui:["Taquiarritmias, hiperlactatemia (efeito β2), hiperglicemia.","Acesso central preferencial."]},
+{sec:"dva",cor:"vio",nome:"Dobutamina",apr:"12,5 mg/mL · amp 20 mL (250 mg)",
+ uso:"<em>Choque cardiogênico/baixo débito</em> com PA sustentada; disfunção miocárdica na sepse com hipoperfusão persistente.",
+ dil:{sol:"1 amp (250 mg)",solv:"SF 0,9% 230 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:2,max:20,def:5},
+ cui:["Vasodilatação (β2) pode piorar hipotensão: muitas vezes precisa de nora associada.","Taquicardia, arritmias, isquemia."]},
+{sec:"dva",cor:"vio",nome:"Dopamina",apr:"5 mg/mL · amp 10 mL (50 mg)",
+ uso:"<em>Bradicardia sintomática</em> refratária à atropina (alternativa ao marca-passo, AHA: 5–20 mcg/kg/min). No choque séptico, só em casos selecionados (mais arritmias que nora).",
+ dil:{sol:"5 amp (250 mg)",solv:"SF 0,9% 200 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:2,max:20,def:5},
+ cui:["Dose \"renal\" não protege o rim.","Taquiarritmias; necrose se extravasar."]},
+/* ---------- VASODILATADORES ---------- */
+{sec:"vdl",cor:"vst",nome:"Nitroprussiato (Nipride)",apr:"25 mg/mL · amp 2 mL (50 mg)",
+ uso:"<em>Emergência hipertensiva</em> (dissecção de aorta após β-bloqueio, EAP hipertensivo, IC com pós-carga alta). Vasodilatador arterial e venoso, início em segundos.",
+ dil:{sol:"1 amp (50 mg)",solv:"SG 5% 248 mL",vol:250,conc:200,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/kg/min",min:0.3,max:10,def:0.3},
+ cui:["Fotoproteger bolsa e equipo; PA invasiva.","Toxicidade por cianeto/tiocianato: doses >2 mcg/kg/min, uso prolongado, IR/IH. Dose de 10 mcg/kg/min só por até 10 min.","Aumenta PIC e pode causar roubo coronariano: evitar em HIC/AVC e SCA."]},
+{sec:"vdl",cor:"vst",nome:"Nitroglicerina (Tridil)",apr:"5 mg/mL · amp 5 mL (25 mg)",
+ uso:"<em>SCA</em> com dor persistente, HAS ou congestão; <em>EAP</em>; emergência hipertensiva com isquemia. Predomínio venodilatador.",
+ dil:{sol:"2 amp (10 mL = 50 mg)",solv:"SF 0,9% 90 mL",vol:100,conc:500,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/min",min:5,max:200,def:10},
+ cui:["Contraindicada: inibidor de PDE5 (24–48 h), IAM de VD, PAS < 90 mmHg.","Titular 5–10 mcg/min a cada 3–5 min (= 0,6–1,2 mL/h a cada passo).","Cefaleia, taquifilaxia em 24–48 h; equipo sem PVC."]},
+/* ---------- ACLS ---------- */
+{sec:"acls",cor:"vio",nome:"Adrenalina — PCR",apr:"1 mg/mL · amp 1 mL",
+ uso:"<em>PCR</em>: ritmo não chocável, o mais cedo possível; ritmo chocável, após falha dos choques iniciais. Repetir a cada 3–5 min.",
+ dil:{sol:"1 mL puro, seguido de flush 20 mL SF e elevação do membro",tipo:"inst"},
+ bol:[{t:"PCR (IV/IO)",d:1,u:"mg",c:1,cu:"mg"}],
+ cui:["Via traqueal só se não houver IV/IO (2–2,5× a dose)."]},
+{sec:"acls",cor:"gry",nome:"Amiodarona — PCR",apr:"50 mg/mL · amp 3 mL (150 mg)",
+ uso:"<em>FV/TV sem pulso</em> refratária à desfibrilação (após 3º choque).",
+ dil:{sol:"Puro em bolus",tipo:"inst"},
+ bol:[{t:"1ª dose",d:300,u:"mg",c:50,cu:"mg"},{t:"2ª dose",d:150,u:"mg",c:50,cu:"mg"}],
+ cui:["Após RCE, manter infusão (ver Amiodarona — arritmia)."]},
+{sec:"acls",cor:"gry",nome:"Amiodarona — arritmia",apr:"50 mg/mL · amp 3 mL (150 mg)",
+ uso:"<em>TV monomórfica estável</em>, <em>FA</em> para controle de ritmo/FC na IC ou instabilidade, profilaxia de recorrência após PCR.",
+ dil:{sol:"Ataque: 1 amp (150 mg) · Manutenção: 6 amp (900 mg, 18 mL)",solv:"Ataque: SG 5% 100 mL · Manutenção: SG 5% 482 mL",tipo:"inst",extra:"Manutenção 900 mg/500 mL = 1,8 mg/mL"},
+ esq:w=>[["Ataque institucional: 103 mL em 30 min","206 mL/h"],["Ataque AHA (TV c/ pulso): 150 mg em 10 min","618 mL/h"],["FA: 5 mg/kg em 30–60 min",r(5*w,0)+" mg"],["Manutenção: 1 mg/min por 6 h","33,3 mL/h"],["Depois: 0,5 mg/min por 18 h","16,7 mL/h"]],
+ cui:["Diluir em SG 5%. Concentração > 2 mg/mL ou uso > 1 h: preferir acesso central (flebite).","Hipotensão (ataque rápido), bradicardia, prolongamento de QT."],
+ alerta:"\"Correr 33,6 mL em 6 h e 16,6 mL em 18 h\" significa 33,6 mL/h por 6 h e 16,6 mL/h por 18 h (total 500 mL = 900 mg)."},
+{sec:"acls",cor:"grn",nome:"Atropina",apr:"0,25 mg/mL e 0,5 mg/mL · amp 1 mL",
+ uso:"<em>Bradicardia sintomática</em> (1ª linha). Pouco eficaz em BAV infranodal (Mobitz II, BAVT de QRS largo) e no transplantado cardíaco.",
+ dil:{sol:"Puro",tipo:"inst"},
+ bol:[{t:"1 mg (amp 0,5 mg/mL)",d:1,u:"mg",c:0.5,cu:"mg"},{t:"1 mg (amp 0,25 mg/mL)",d:1,u:"mg",c:0.25,cu:"mg"}],
+ esq:()=>[["Repetir a cada 3–5 min; máximo","3 mg"],["Sem resposta: marca-passo transcutâneo, dopamina 5–20 mcg/kg/min ou adrenalina 2–10 mcg/min",""]],
+ cui:["Não atrasar o marca-passo no paciente instável."]},
+{sec:"acls",cor:"gry",nome:"Adenosina",apr:"3 mg/mL · amp 2 mL (6 mg)",
+ uso:"<em>TSV regular de QRS estreito</em>; taquicardia regular monomórfica de QRS largo estável (diagnóstico/terapêutico).",
+ dil:{sol:"Puro, em bolus rápido próximo ao acesso + flush 20 mL SF + elevar membro",tipo:"inst"},
+ bol:[{t:"1ª dose",d:6,u:"mg",c:3,cu:"mg"},{t:"2ª dose (em 1–2 min)",d:12,u:"mg",c:3,cu:"mg"}],
+ cui:["Reduzir para 3 mg: acesso central, transplante cardíaco, dipiridamol ou carbamazepina.","Evitar em FA pré-excitada, taquicardia irregular de QRS largo, broncoespasmo ativo.","Monitorar e registrar o ritmo: assistolia transitória é esperada."]},
+{sec:"acls",cor:"gry",nome:"Metoprolol",apr:"1 mg/mL · amp 5 mL",
+ uso:"<em>Controle de FC</em> em FA/flutter sem IC descompensada, TSV, SCA com taquicardia ou HAS sem sinais de IC/choque.",
+ dil:{sol:"Puro, IV em 1–2 min",tipo:"inst"},
+ bol:[{t:"Dose",d:[2.5,5],u:"mg",c:1,cu:"mg"}],
+ esq:()=>[["Repetir a cada 5 min; máximo","15 mg"]],
+ cui:["Contraindicado: IC aguda, choque, BAV 2º/3º grau, broncoespasmo, intoxicação por cocaína.","Monitorar PA e FC entre doses."]},
+{sec:"acls",cor:"gry",nome:"Deslanosídeo (Cedilanide)",apr:"0,2 mg/mL · amp 2 mL (0,4 mg)",
+ uso:"<em>Controle de FC na FA/flutter</em> com IC de FE reduzida ou hipotensão limítrofe, quando β-bloqueador não é tolerado. Início lento (horas).",
+ dil:{sol:"Puro ou em 10 mL SF, IV lento",tipo:"inst"},
+ bol:[{t:"Dose IV lenta",d:[0.4,0.8],u:"mg",c:0.2,cu:"mg"}],
+ esq:()=>[["Digitalização rápida (bula): total em 24 h, em 1–4 doses","0,8–1,6 mg (2–4 amp)"],["Manutenção (bula)","0,2–0,6 mg/dia"]],
+ cui:["Contraindicado em FA pré-excitada e BAV.","Toxicidade com hipocalemia, hipomagnesemia e disfunção renal: reduzir dose na DRC e no idoso.","Diretrizes (AHA/ESC) citam digoxina IV; deslanosídeo é o equivalente disponível."]},
+/* ---------- NEURO ---------- */
+{sec:"neu",cor:"gry",nome:"Fenitoína (hidantalização)",apr:"50 mg/mL · amp 5 mL (250 mg)",
+ uso:"<em>Estado de mal epiléptico</em>: 2ª linha após benzodiazepínico (equivalente a levetiracetam e valproato no ESETT). Profilaxia de crise no TCE grave.",
+ dil:{sol:"Ataque 20 mg/kg em SF 0,9% (nunca SG: precipita)",tipo:"sug",extra:"Concentração final ≥ 5 mg/mL, filtro em linha"},
+ esq:w=>{const d=Math.min(20*w,2000),amp=Math.ceil(d/250),v=d/50,tot=Math.max(50,Math.round(d/7/10)*10),sf=tot-v,t=d/50,t2=d/25;
+   return[["Dose de ataque 20 mg/kg",r(d,0)+" mg"],["Volume de fenitoína ("+amp+" amp)",r(v)+" mL"],["Completar com SF 0,9% (sugestão)",r(sf,0)+" mL → "+r(tot,0)+" mL, "+r(d/tot)+" mg/mL"],["Tempo mínimo a 50 mg/min",r(t,0)+" min → "+r(tot/(t/60),0)+" mL/h"],["Idoso/cardiopata: 25 mg/min",r(t2,0)+" min → "+r(tot/(t2/60),0)+" mL/h"],["Manutenção","100 mg IV 8/8 h"]]},
+ cui:["Monitorizar ECG e PA: bradiarritmia e hipotensão (reduzir a velocidade).","Muito alcalina: síndrome da luva púrpura se extravasar; infundir logo após preparo.","AES/ESETT limitam a dose a 1.500 mg (em equivalentes de fenitoína); a calculadora trava em 2.000 mg."]},
+{sec:"neu",cor:"gry",nome:"Fenobarbital",apr:"100 mg/mL · amp 2 mL (200 mg)",
+ uso:"<em>Estado de mal epiléptico</em>: 2ª linha (alternativa à fenitoína) ou 3ª linha.",
+ dil:{sol:"Ataque 15–20 mg/kg em SF 0,9% 100 mL",tipo:"sug"},
+ esq:w=>{const a=15*w,b=20*w,amp=Math.ceil(b/200);
+   return[["Ataque 15–20 mg/kg",r(a,0)+"–"+r(b,0)+" mg"],["Volume (20 mg/kg, "+amp+" amp)",r(b/100)+" mL"],["Infundir a 50–100 mg/min",r(b/100,0)+"–"+r(b/50,0)+" min"],["Em SF 100 mL (20 mg/kg) a 50 mg/min",r((100+b/100)/(b/50/60),0)+" mL/h"]]},
+ cui:["Depressão respiratória e hipotensão, sobretudo após benzodiazepínico: estar pronto para IOT.","Solução alcalina; bula permite IV e IM."]},
+{sec:"neu",cor:"gry",nome:"Salina hipertônica ~3,4%",apr:"NaCl 20% (3,4 mEq/mL)",
+ uso:"<em>Hipertensão intracraniana</em> (osmoterapia) e <em>hiponatremia grave sintomática</em> (convulsão, coma).",
+ dil:{sol:"NaCl 20% 20 mL (4 g)",solv:"SF 0,9% 130 mL",vol:150,tipo:"inst",extra:"≈ 3,4% · ~590 mEq/L de Na"},
+ esq:()=>[["Correr 150 mL em 30 min","300 mL/h"],["Hiponatremia grave: 150 mL de 3% em 20 min, até 2–3×","~450 mL/h"]],
+ cui:["Dosar Na a cada 4–6 h; na hiponatremia, limitar correção a 10 mEq/L em 24 h.","Pode correr em acesso periférico calibroso nesta concentração."]},
+/* ---------- TROMBÓLISE ---------- */
+{sec:"trb",cor:"gry",nome:"Alteplase",apr:"50 mg pó + 50 mL diluente (1 mg/mL)",
+ uso:"<em>AVC isquêmico</em> até 4,5 h; <em>TEP de alto risco</em>; IAM com supra quando ICP não está disponível a tempo.",
+ dil:{sol:"50 mg + 50 mL diluente → 1 mg/mL (sem agitar)",tipo:"inst"},
+ esq:w=>{const t=Math.min(0.9*w,90),bo=t*0.1,re=t-bo,i2=Math.min(0.75*w,50),i3=Math.min(0.5*w,35);
+   return[["AVC: total 0,9 mg/kg (máx 90 mg)",r(t)+" mg = "+r(t)+" mL"],["AVC: 10% em bolus em 1 min",r(bo)+" mL"],["AVC: restante em 60 min",r(re)+" mL a "+r(re)+" mL/h"],["TEP: 10 mg bolus + 90 mg em 2 h","45 mL/h"],["IAM: 15 mg bolus","15 mL"],["IAM: 0,75 mg/kg em 30 min (máx 50)",r(i2)+" mL a "+r(i2*2)+" mL/h"],["IAM: 0,5 mg/kg em 60 min (máx 35)",r(i3)+" mL a "+r(i3)+" mL/h"]]},
+ cui:["AVC: PA < 185/110 antes e < 180/105 por 24 h; sem antitrombótico por 24 h; TC de controle em 24 h.","Checar contraindicações (sangramento ativo, AVC/TCE/cirurgia recentes, plaquetas < 100 mil, INR > 1,7).","AVC acima de 90 mg exige 2 frascos."]},
+/* ---------- BRONCOESPASMO ---------- */
+{sec:"bro",cor:"gry",nome:"Salbutamol EV",apr:"0,5 mg/mL · amp 1 mL",
+ uso:"<em>Broncoespasmo grave</em> refratário à via inalatória.",
+ dil:{sol:"10 amp (10 mL = 5 mg)",solv:"SF 0,9% 40 mL",vol:50,conc:100,cu:"mcg",tipo:"inst"},
+ inf:{u:"mcg/min",min:3,max:20,def:5},
+ esq:()=>[["Ataque 200 mcg em 10 min (2 mL)","12 mL/h por 10 min"]],
+ cui:["Via EV não supera a inalatória (GINA); reservar para falha desta.","Hipocalemia, hiperlactatemia, taquiarritmia."]},
+{sec:"bro",cor:"gry",nome:"Terbutalina EV",apr:"0,5 mg/mL · amp 1 mL (0,5 mg)",
+ uso:"<em>Broncoespasmo grave</em> refratário (alternativa ao salbutamol EV).",
+ dil:{sol:"10 amp de 0,5 mg (10 mL = 5 mg)",solv:"SG 5% 1.000 mL, retirando 10 mL antes",vol:1000,conc:5,cu:"mcg",tipo:"inst",extra:"5 mcg/mL · trocar a cada 12 h"},
+ inf:{u:"mcg/min",min:5,max:7.5,def:5},
+ cui:["60–90 mL/h = 5–7,5 mcg/min.","Mesmos efeitos do salbutamol."]},
+/* ---------- OUTROS ---------- */
+{sec:"out",cor:"gry",nome:"Solução polarizante",apr:"GH 50% · insulina regular",
+ uso:"<em>Hipercalemia</em>: desloca K⁺ para o intracelular (efeito em 15–30 min, dura 4–6 h). Associar gluconato de cálcio se houver alteração no ECG.",
+ dil:{sol:"A) GH 50% 50 mL (25 g) + IR 10 UI · B) GH 50% 20 mL + SG 5% 200 mL (20 g) + IR 5 UI",tipo:"inst",extra:"A: restrição de volume · B: tolera volume"},
+ esq:()=>[["A) 50 mL em 15–30 min","100–200 mL/h"],["B) 220 mL em 30–60 min","220–440 mL/h"]],
+ cui:["Glicemia capilar de hora em hora por 4–6 h (hipoglicemia tardia, sobretudo na DRC).","Tempo de infusão não consta no texto institucional: valores acima são sugestão."]},
+{sec:"out",cor:"gry",nome:"SF 0,45% (preparado)",apr:"NaCl 20%",
+ uso:"<em>Hipernatremia</em> (reposição de água livre com algum sódio) e hidratação hipotônica.",
+ dil:{sol:"NaCl 20% 22 mL (4,4 g)",solv:"AD 1.000 mL",vol:1022,tipo:"inst",extra:"≈ 0,43% · ~74 mEq/L"},
+ esq:()=>[["Em 24 h","42,6 mL/h"]],
+ cui:["Hipernatremia: corrigir no máximo 10–12 mEq/L em 24 h."]},
+{sec:"out",cor:"gry",nome:"Octreotida",apr:"0,1 mg/mL (100 mcg) · amp 1 mL",
+ uso:"<em>HDA varicosa</em> (com antibiótico e EDA em até 12 h) por 2–5 dias; hipoglicemia por sulfonilureia.",
+ dil:{sol:"5 amp (500 mcg)",solv:"SF 0,9% 95 mL",vol:100,conc:5,cu:"mcg",tipo:"sug"},
+ inf:{u:"mcg/h",min:25,max:50,def:50},
+ bp:{sol:"Puro, 100 mcg/mL",tipo:"bula"},
+ bol:[{t:"Bolus inicial",d:50,u:"mcg",c:100,cu:"mcg"}],
+ cui:["Bolsa de 100 mL dura 10 h a 50 mcg/h.","Hiper ou hipoglicemia, bradicardia."]},
+{sec:"out",cor:"gry",nome:"Flumazenil",apr:"0,1 mg/mL · amp 5 mL (0,5 mg)",
+ uso:"<em>Reversão de sedação por benzodiazepínico</em> iatrogênica (procedimento, sobredose conhecida).",
+ dil:{sol:"Puro, IV em 15–30 s",tipo:"inst"},
+ bol:[{t:"Dose inicial",d:0.2,u:"mg",c:0.1,cu:"mg"}],
+ esq:()=>[["Repetir 0,2 mg a cada 1 min; máximo","1 mg (3 mg/h)"]],
+ cui:["Pode precipitar convulsão: uso crônico de BZD, intoxicação mista com tricíclico.","Meia-vida curta (~1 h): risco de ressedação; observar."]},
+/* ---------- ACRÉSCIMOS DA LISTA HRR ---------- */
+{sec:"iot",cor:"gry",nome:"Dantroleno",apr:"20 mg pó · frasco-amp",
+ uso:"<em>Hipertermia maligna</em> (gatilhos: suxametônio e halogenados). Síndrome neuroléptica maligna grave.",
+ dil:{sol:"Cada frasco (20 mg) + 60 mL de AD (somente AD)",tipo:"bula",extra:"0,33 mg/mL"},
+ esq:w=>{const d=2.5*w,f=Math.ceil(d/20),m=10*w;return[["Ataque 2,5 mg/kg em bolus rápido",r(d,0)+" mg = "+f+" frascos ("+f*60+" mL)"],["Repetir a cada 5–10 min até controle; máximo 10 mg/kg",r(m,0)+" mg = "+Math.ceil(m/20)+" frascos"],["Após controle: 1 mg/kg a cada 4–6 h por 24–48 h",r(w,0)+" mg"]]},
+ cui:["Suspender o gatilho, O₂ 100% em alto fluxo, hiperventilar, resfriar, tratar hipercalemia e acidose.","Reconstituição é lenta: destacar uma pessoa só para preparar os frascos.","Não associar bloqueador de canal de cálcio (risco de hipercalemia e colapso)."]},
+{sec:"sed",cor:"gry",nome:"Haloperidol",apr:"5 mg/mL · amp 1 mL (bula: uso IM)",
+ uso:"<em>Agitação psicomotora</em> e <em>delirium hiperativo</em> com risco ao paciente. PADIS não recomenda uso rotineiro para tratar ou prevenir delirium.",
+ dil:{sol:"Puro, IM. Uso EV é off-label: exige monitor de ECG contínuo",tipo:"bula"},
+ bol:[{t:"Adulto",d:[2.5,5],u:"mg",c:5,cu:"mg"},{t:"Idoso",d:[0.5,1],u:"mg",c:5,cu:"mg"}],
+ esq:()=>[["Repetir após 30–60 min se necessário (bula permite de hora em hora)",""]],
+ cui:["Prolonga QT: ECG basal, corrigir K e Mg, evitar se QTc > 500 ms.","Sintomas extrapiramidais; síndrome neuroléptica maligna (rara).","Evitar na doença de Parkinson e na demência com corpos de Lewy."]},
+{sec:"dva",cor:"gry",nome:"Hidrocortisona",apr:"100 mg e 500 mg pó · frasco-amp",
+ uso:"<em>Choque séptico</em> com noradrenalina ≥ 0,25 mcg/kg/min por ≥ 4 h (SSC 2021). <em>Insuficiência adrenal aguda</em>; adjuvante na anafilaxia e na asma grave.",
+ dil:{sol:"100 mg + 2 mL AD → 50 mg/mL",solv:"Infusão: 200 mg (2 frascos) + SF 0,9% 46 mL",vol:50,tipo:"sug",extra:"Infusão 4 mg/mL"},
+ esq:()=>[["Choque séptico: 50 mg IV 6/6 h","1 mL"],["ou infusão contínua 200 mg/24 h","2,1 mL/h"],["Crise adrenal: 100 mg em bolus, depois 200 mg/24 h","2 mL"]],
+ cui:["Hiperglicemia e hipernatremia.","Desmamar quando o vasopressor for desligado."]},
+{sec:"dva",cor:"vio",nome:"Efedrina",apr:"50 mg/mL · amp 1 mL",
+ uso:"<em>Hipotensão pós-indução</em> ou pós-raquianestesia, sobretudo com bradicardia; ponte enquanto se prepara vasopressor contínuo.",
+ dil:{sol:"1 amp (50 mg) + SF 9 mL → 5 mg/mL",tipo:"sug"},
+ bol:[{t:"Bolus a cada 3–5 min",d:[5,10],u:"mg",c:5,cu:"mg"}],
+ esq:()=>[["Dose acumulada usual","até 50 mg"]],
+ cui:["Ação indireta: taquifilaxia com doses repetidas e pouco efeito com catecolaminas esgotadas.","Taquicardia e hipertensão."]},
+{sec:"dva",cor:"vio",nome:"Etilefrina (Efortil)",apr:"10 mg/mL · amp 1 mL",
+ uso:"<em>Hipotensão</em> e colapso circulatório (bula). Uso de ponte; na UTI prefere-se noradrenalina.",
+ dil:{sol:"10 amp (100 mg)",solv:"SF 0,9% 240 mL",vol:250,conc:0.4,cu:"mg",tipo:"sug"},
+ inf:{u:"mg/min",min:0.2,max:0.6,def:0.4,faixa2:"Bula: adulto 0,4 mg/min (0,2–0,6)"},
+ bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
+ bol:[{t:"IV lenta (colapso)",d:5,u:"mg",c:10,cu:"mg"},{t:"IM ou SC",d:10,u:"mg",c:10,cu:"mg"}],
+ esq:()=>[["Máximo diário (bula)","50 mg"]],
+ cui:["Na velocidade da bula (0,4 mg/min), o teto de 50 mg/dia é atingido em ~2 h.","Taquicardia, arritmias, angina; evitar em cardiopatia isquêmica, hipertireoidismo e glaucoma de ângulo fechado."]},
+{sec:"acls",cor:"gry",nome:"Lidocaína 2% sem vasoconstritor",apr:"20 mg/mL · frasco-amp 20 mL",
+ uso:"<em>FV/TV sem pulso</em> refratária: alternativa à amiodarona (AHA). TV monomórfica estável. Prevenção de recorrência após RCE.",
+ dil:{sol:"50 mL (1 g)",solv:"SG 5% 200 mL",vol:250,conc:4,cu:"mg",tipo:"sug"},
+ inf:{u:"mg/min",min:1,max:4,def:1},
+ pri:"bol",bp:{sol:"Puro, 20 mg/mL",tipo:"bula"},
+ bol:[{t:"1ª dose",d:[1,1.5],u:"mg/kg",c:20,cu:"mg"},{t:"Seguintes (5–10 min)",d:[0.5,0.75],u:"mg/kg",c:20,cu:"mg"}],
+ esq:w=>[["Dose total máxima 3 mg/kg",r(3*w,0)+" mg = "+r(3*w/20)+" mL"]],
+ cui:["Frasco de 20 mL pode conter conservante (multidose): conferir no rótulo se é liberado para uso EV.","Toxicidade: parestesia perioral, confusão, convulsão, bradicardia. Reduzir infusão na IC, hepatopatia e idoso."]},
+{sec:"acls",cor:"gry",nome:"Sulfato de magnésio 10%",apr:"100 mg/mL · amp 10 mL (1 g = 8,1 mEq)",
+ uso:"<em>Torsades de pointes</em> (com ou sem pulso), <em>asma grave</em> refratária, <em>eclâmpsia</em> e pré-eclâmpsia grave, hipomagnesemia.",
+ dil:{sol:"Manutenção: 10 amp (10 g)",solv:"SF 0,9% ou SG 5% 400 mL",vol:500,conc:20,cu:"mg",tipo:"sug"},
+ inf:{u:"g/h",min:1,max:2,def:1},
+ esq:()=>[["Torsades em PCR: 1–2 g (10–20 mL) em bolus","diluir em 10 mL"],["Torsades com pulso: 1–2 g em SF 100 mL em 15 min","440–480 mL/h"],["Asma grave: 2 g em SF 100 mL em 20 min","360 mL/h"],["Eclâmpsia, ataque: 4 g (40 mL) + SF 60 mL em 20 min","300 mL/h"],["Eclâmpsia, manutenção 1 g/h por 24 h","50 mL/h"]],
+ cui:["Toxicidade: perda do reflexo patelar, FR < 12, diurese < 25 mL/h. Antídoto: gluconato de cálcio 1 g IV.","Reduzir manutenção na insuficiência renal; dosar Mg sérico.","Hipotensão e rubor se infundido rápido."]},
+{sec:"neu",cor:"gry",nome:"Manitol 20%",apr:"200 mg/mL · frasco 250 mL (50 g)",
+ uso:"<em>Hipertensão intracraniana</em> (osmoterapia), alternativa ou complemento à salina hipertônica.",
+ dil:{sol:"Puro, com filtro (cristaliza)",tipo:"bula"},
+ esq:w=>{const a=0.25*w,b=w;return[["0,25–1 g/kg",r(a)+"–"+r(b)+" g = "+r(a/0.2,0)+"–"+r(b/0.2,0)+" mL"],["Infundir em 20 min",r(a/0.2*3,0)+"–"+r(b/0.2*3,0)+" mL/h"]]},
+ cui:["Diurese osmótica: repor volume; evitar na hipovolemia e na anúria.","Dosar Na e osmolaridade: suspender se Osm > 320 mOsm/kg ou gap osmolar > 20.","Aquecer o frasco se houver cristais."]},
+{sec:"out",cor:"gry",nome:"Gluconato de cálcio 10%",apr:"100 mg/mL · amp 10 mL (1 g ≈ 4,65 mEq de Ca²⁺)",
+ uso:"<em>Hipercalemia</em> com alteração no ECG (estabiliza a membrana), <em>hipocalcemia</em> sintomática, intoxicação por bloqueador de canal de cálcio, toxicidade por magnésio.",
+ dil:{sol:"Puro ou em 100 mL de SF/SG",tipo:"sug"},
+ esq:()=>[["Hipercalemia: 1 g (10 mL) em 2–5 min; repetir em 5 min se o ECG não melhora","até 3 g"],["Hipocalcemia sintomática: 1–2 g em SG 5% 100 mL em 20 min","330–360 mL/h"],["Bloqueador de canal de cálcio: 3 g (30 mL) em 10 min","repetir conforme resposta"]],
+ cui:["Não infundir na mesma linha que bicarbonato (precipita).","Cautela no paciente digitalizado.","Efeito dura 30–60 min: associar medidas que reduzem o K."]},
+{sec:"out",cor:"gry",nome:"Bicarbonato de sódio 8,4%",apr:"1 mEq/mL · frasco 250 mL",
+ uso:"<em>Intoxicação por tricíclicos</em> e outros bloqueadores de canal de sódio (QRS > 100 ms), <em>acidose metabólica grave</em> (pH < 7,2) com LRA, <em>hipercalemia</em> com acidose. Não é rotina na PCR.",
+ dil:{sol:"Puro (1 mEq/mL) ou diluído 1:1 em AD (4,2%)",tipo:"sug"},
+ bol:[{t:"Bloqueador de Na⁺",d:[1,2],u:"mEq/kg",c:1,cu:"mEq"}],
+ esq:()=>[["Hipercalemia com acidose: 50–100 mEq em 5–15 min","50–100 mL"],["Acidose grave com LRA (BICAR-ICU): 4,2% 125–250 mL em 30 min, até pH ≥ 7,3","máx 1.000 mL/24 h"]],
+ cui:["Hipernatremia, hipocalemia, queda do cálcio iônico, sobrecarga de volume.","Ventilar para eliminar o CO₂ gerado.","Extravasamento causa necrose: preferir acesso calibroso ou central."]},
+{sec:"out",cor:"blu",nome:"Naloxona",apr:"0,4 mg/mL · amp 1 mL",
+ uso:"<em>Reversão de depressão respiratória por opioide</em>, iatrogênica ou por intoxicação.",
+ dil:{sol:"1 amp (0,4 mg) + SF 9 mL → 0,04 mg/mL",tipo:"sug"},
+ bol:[{t:"Titular a cada 2–3 min (diluída)",d:[0.04,0.08],u:"mg",c:0.04,cu:"mg"},{t:"Apneia ou PCR por opioide (pura)",d:[0.4,2],u:"mg",c:0.4,cu:"mg"}],
+ esq:()=>[["Ressedação: infusão de 2/3 da dose que reverteu, por hora",""]],
+ cui:["Meia-vida (30–90 min) menor que a de muitos opioides: observar ressedação.","Pode precipitar abstinência aguda, EAP e arritmia: titular pela FR, não pelo despertar completo."]}
+];
+
+const $=s=>document.querySelector(s);
+const sel={},doseV={},modo={},bsel={},bdose={};let tab=SECS[0][0];
+function r(n,d){if(d===undefined)d=Math.abs(n)<10?(Math.abs(n)<1?2:1):1;return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:d})}
+function W(){const v=parseFloat(($("#w").value||"").replace(",","."));return v>0?v:0}
+/* quantidade por hora na unidade de massa da concentração */
+function perHour(d,u,w){switch(u){
+ case"mcg/kg/min":return[d*w*60,"mcg"];case"mcg/kg/h":return[d*w,"mcg"];case"mg/kg/h":return[d*w,"mg"];case"mg/kg/min":return[d*w*60,"mg"];
+ case"mcg/min":return[d*60,"mcg"];case"mcg/h":return[d,"mcg"];case"g/h":return[d*1000,"mg"];case"mg/h":return[d,"mg"];case"mg/min":return[d*60,"mg"];case"UI/min":return[d*60,"UI"]}}
+function mlh(d,u,w,conc,cu){let[a,au]=perHour(d,u,w);if(au==="mcg"&&cu==="mg")a/=1000;if(au==="mg"&&cu==="mcg")a*=1000;return a/conc}
+const needsW=u=>u.includes("/kg");
+function dilOf(i){const x=D[i];return x.opts?Object.assign({},x.dil,x.opts[sel[i]||0]):x.dil}
+function modeOf(i){const x=D[i];if(!x.inf)return x.bol?"bol":"";if(!x.bol)return"inf";return modo[i]||(x.pri==="bol"?"bol":"inf")}
+const lo=b=>Array.isArray(b.d)?b.d[0]:b.d;
+
+const J=a=>[...new Set(a.map(v=>r(v)))].join("–");
+function bolLine(b,w){const arr=Array.isArray(b.d)?b.d:[b.d];const per=b.u.includes("/kg");
+ const mass=arr.map(x=>{let m=per?x*w:x;if(b.max)m=Math.min(m,b.max);return m});const unit=b.u.split("/")[0];
+ const ml=mass.map(m=>m/b.c);const dl=arr.map(x=>r(x)).join("–")+" "+b.u+(b.max?" (máx "+r(b.max)+" "+unit+")":"");
+ let right=(per?J(mass)+" "+unit+" = ":"")+J(ml)+" mL";
+ if(b.fr)right+=" ("+Math.ceil(mass[mass.length-1]/b.fr)+" fr)";
+ right+=`<small class="cc">${r(b.c,3)} ${unit}/mL</small>`;
+ return`<li><span>${b.t}: ${dl}</span><span>${right}</span></li>`}
+
+function card(x,i){const w=W(),m=modeOf(i);const dl=m==="bol"&&x.bp?x.bp:dilOf(i);
+ let h=`<article class="card" data-i="${i}" data-txt="${(x.nome+" "+x.uso+" "+x.sec).toLowerCase().replace(/<[^>]+>/g,"")}">
+ <div class="lab c-${x.cor}"><b>${x.nome}</b><small>${x.apr}</small></div><div class="body">
+ <div class="uso">${x.uso}</div>`;
+ const segM=x.inf&&x.bol?`<div class="seg" role="group" aria-label="Modo">${[["bol","Bolus"],["inf","Infusão"]].map(([k,n])=>`<button type="button" data-m="${k}" data-i="${i}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`:"";
+ if(m==="inf"){const f=x.inf,oH=x.opts?`<div class="seg ind" role="group" aria-label="Opção">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" data-i="${i}" aria-pressed="${(sel[i]||0)===k}">${o.lab}</button>`).join("")}</div>`:"";h+=`<div class="calc">${segM||oH?`<div class="sel">${segM}${oH}</div>`:""}<div class="in"><label for="d${i}">Dose</label><div><input id="d${i}" type="number" step="any" min="0" value="${doseV[i]??f.def}" data-i="${i}"><span class="u">${f.u}</span></div></div>
+  <div class="out" id="o${i}"></div></div>`}
+ if(m==="bol"){const k=bsel[i]||0,b=x.bol[k];h+=`<div class="calc"><div class="sel">${segM}
+  ${x.bol.length>1?`<div class="seg ind" role="group" aria-label="Indicação">${x.bol.map((o,j)=>`<button type="button" data-b="${j}" data-i="${i}" aria-pressed="${k===j}">${o.t}</button>`).join("")}</div>`:`<label>${b.t}</label>`}</div><div class="in">
+  <label for="d${i}">Dose</label><div><input id="d${i}" class="bd" type="number" step="any" min="0" value="${bdose[i+"_"+k]??lo(b)}" data-i="${i}"><span class="u">${b.u}</span></div></div>
+  <div class="out" id="o${i}"></div></div>`}
+ h+=`<dl class="dil"><dt>Soluto</dt><dd>${dl.sol}</dd>${dl.solv?`<dt>Solvente</dt><dd>${dl.solv}</dd>`:""}${dl.vol?`<dt>Volume</dt><dd>${r(dl.vol,0)} mL</dd>`:""}
+  ${dl.conc&&!dl.extra?`<dt>Conc.</dt><dd>${r(dl.conc,3)} ${dl.cu}/mL</dd>`:""}${dl.extra?`<dt>Conc.</dt><dd>${dl.extra}</dd>`:""}
+  <dt>Origem</dt><dd><span class="tag ${dl.tipo==="sug"?"t-sug":"t-inst"}">${dl.tipo==="inst"?"Padrão":dl.tipo==="bula"?"Bula":"Sugestão"}</span></dd></dl>`;
+ if((x.bol&&m==="inf")||x.esq)h+=`<div><p class="k">Bolus e esquemas</p><ul class="lines" id="b${i}"></ul></div>`;
+ if(x.cui)h+=`<ul class="cuid">${x.cui.map(c=>`<li>${c}</li>`).join("")}</ul>`;
+ if(x.alerta)h+=`<div class="warn"><b>Conferir</b>${x.alerta}</div>`;
+ return h+`</div></article>`}
+
+function bolOut(x,i,w){const k=bsel[i]||0,b=x.bol[k],per=b.u.includes("/kg"),unit=b.u.split("/")[0],o=document.getElementById("o"+i);
+ const d=parseFloat(document.getElementById("d"+i).value);
+ if(!(d>=0)||(per&&!w)){o.innerHTML=`<div class="v">—</div><div class="r">informe ${per?"peso e ":""}dose</div>`;return}
+ const raw=per?d*w:d,mass=b.max?Math.min(raw,b.max):raw,ml=mass/b.c;
+ let s=`<div class="v">${r(ml)} <small>mL</small></div><div class="r">${r(mass)} ${unit} · ${r(b.c,3)} ${unit}/mL</div>`;
+ if(b.max&&raw>b.max)s+=`<div class="r">limitado ao máx de ${r(b.max)} ${unit}</div>`;
+ const arr=Array.isArray(b.d)?b.d:[b.d],rg=arr.map(v=>{let m2=per?v*w:v;if(b.max)m2=Math.min(m2,b.max);return m2});
+ s+=`<div class="r">faixa ${J(arr)} ${b.u}: ${per?J(rg)+" "+unit+" = ":""}${J(rg.map(v=>v/b.c))} mL</div>`;
+ if(b.fr)s+=`<div class="r">${Math.ceil(mass/b.fr)} frasco(s) de ${r(b.fr)} ${unit}</div>`;
+ const bp=x.bp;if(bp&&bp.vol&&bp.conc===b.c&&ml>bp.vol)s+=`<div class="r">acima de ${r(bp.vol,0)} mL: preparar outra seringa</div>`;
+ if(d>arr[arr.length-1]*1.0001||d<arr[0]*0.9999)s+=`<div class="r">fora da faixa usual</div>`;
+ o.innerHTML=s}
+function update(i){const x=D[i],w=W(),m=modeOf(i);
+ if(m==="bol")bolOut(x,i,w);
+ if(m==="inf"){const f=x.inf,dl=dilOf(i),conc=dl.conc,d=parseFloat(document.getElementById("d"+i).value);
+  const o=document.getElementById("o"+i);
+  if(!(d>=0)||(needsW(f.u)&&!w)){o.innerHTML=`<div class="v">—</div><div class="r">informe ${needsW(f.u)?"peso e ":""}dose</div>`;}
+  else{const v=mlh(d,f.u,w,conc,dl.cu);let s=`<div class="v">${r(v)} <small>mL/h</small></div>`;
+   s+=`<div class="r">faixa ${r(f.min)}${f.max!==f.min?"–"+r(f.max):""}: ${r(mlh(f.min,f.u,w,conc,dl.cu))}${f.max!==f.min?"–"+r(mlh(f.max,f.u,w,conc,dl.cu)):""} mL/h</div>`;
+   if(f.faixa2)s+=`<div class="r">${f.faixa2}</div>`;
+   if(x.opts)s+=`<div class="r">conc. ${r(conc,3)} ${dl.cu}/mL</div>`;
+   if(f.co)s+=`<div class="co">${f.co.nome}: ${r(v*f.co.conc/w)} ${f.co.u}</div>`;
+   if(d>f.max*1.0001||d<f.min*0.9999)s+=`<div class="r">fora da faixa usual</div>`;
+   o.innerHTML=s}}
+ const ul=document.getElementById("b"+i);if(ul){let h="";
+  if(x.bol&&m==="inf")h+=x.bol.map(b=>w||!b.u.includes("/kg")?bolLine(b,w):`<li><span>${b.t}</span><span>informe o peso</span></li>`).join("");
+  if(x.esq)h+=x.esq(w||0).map(([a,b])=>b?`<li><span>${a}</span><span>${b}</span></li>`:`<li class="wide"><span>${a}</span></li>`).join("");
+  ul.innerHTML=h;ul.previousElementSibling.textContent="Bolus e esquemas · "+(w?r(w)+" kg":"sem peso")}}
+
+function view(){const q=$("#q").value.trim().toLowerCase();
+ document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-selected",!q&&b.dataset.t===tab));
+ document.querySelectorAll("section").forEach(sec=>{let any=false;
+  sec.querySelectorAll(".card").forEach(c=>{const ok=q?c.dataset.txt.includes(q):sec.id===tab;c.classList.toggle("hidden",!ok);any=any||ok});
+  sec.classList.toggle("hidden",!any)})}
+function build(){$("#nav").setAttribute("role","tablist");
+ $("#nav").innerHTML=SECS.map(([k,n])=>`<button type="button" role="tab" data-t="${k}">${n}</button>`).join("");
+ $("#app").innerHTML=SECS.map(([k,n])=>`<section id="${k}"><h2>${n}</h2><div class="grid">${D.map((x,i)=>x.sec===k?card(x,i):"").join("")}</div></section>`).join("");
+ D.forEach((_,i)=>update(i));view()}
+const h0=location.hash.slice(1);if(SECS.some(([k])=>k===h0))tab=h0;
+build();
+$("#w").addEventListener("input",()=>D.forEach((_,i)=>update(i)));
+document.addEventListener("input",e=>{if(e.target.matches(".calc input")){const i=+e.target.dataset.i;if(e.target.classList.contains("bd"))bdose[i+"_"+(bsel[i]||0)]=e.target.value;else doseV[i]=e.target.value;update(i)}});
+document.addEventListener("click",e=>{
+ const t=e.target.closest("#nav button");if(t){tab=t.dataset.t;$("#q").value="";view();window.scrollTo(0,0);return}
+ const b=e.target.closest(".seg button");if(!b)return;const i=+b.dataset.i;
+ if(b.dataset.m)modo[i]=b.dataset.m;else if(b.dataset.b)bsel[i]=+b.dataset.b;else sel[i]=+b.dataset.o;
+ const el=document.querySelector(`.card[data-i="${i}"]`);el.outerHTML=card(D[i],i);update(i)});
+$("#q").addEventListener("input",view);
+
+$("#foot").innerHTML=`<p><b>Fontes consultadas.</b> Doses de referência; a decisão é do médico assistente e as diluições seguem a padronização da instituição.</p><ol>
+<li><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines">AHA 2025 — Diretrizes de RCP e ACE</a> (PCR, bradicardia, taquicardia)</li>
+<li><a href="https://acls-algorithms.com/new-2025-aha-acls-guideline-changes/2025-adult-bradycardia-with-a-pulse-guideline-changes/">Resumo das mudanças ACLS 2025 — bradicardia</a></li>
+<li><a href="https://doi.org/10.1097/CCM.0000000000003299">SCCM PADIS 2018 — dor, agitação/sedação, delirium</a></li>
+<li><a href="https://doi.org/10.1097/CCM.0000000000005337">Surviving Sepsis Campaign 2021</a></li>
+<li><a href="https://doi.org/10.1007/s12028-012-9695-z">Neurocritical Care Society 2012 — estado de mal epiléptico</a></li>
+<li><a href="https://doi.org/10.5698/1535-7597-16.1.48">American Epilepsy Society 2016 — EME convulsivo</a></li>
+<li><a href="https://doi.org/10.1161/STR.0000000000000211">AHA/ASA 2019 — AVC isquêmico agudo</a></li>
+<li><a href="https://doi.org/10.1093/eurheartj/ehz405">ESC 2019 — embolia pulmonar</a></li>
+<li><a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf">InCor — alerta de farmacovigilância: norepinefrina sal × base</a></li>
+<li>Lista de medicamentos padronizados do HRR (CFT, 13/03/2025) · <a href="https://bula.com.br/efortil">Bula Efortil</a> · <a href="https://guiafarmaceutico.hsl.org.br/Paginas/DANTROLENO.aspx">Guia HSL — dantroleno</a> · <a href="https://www.fresenius-kabi.com/content/dam/fresenius-kabi/br/documents/bulas/medicamentos/Haloperidol%20-%20Bula%20Profissional%20da%20Sa%C3%BAde.pdf.coredownload.inline.pdf">Bula haloperidol</a></li>
+<li><a href="https://www.pfizermedical.com/quelicin/dosage-admin">Bula Quelicin (suxametônio) — infusão</a> · <a href="https://cima.aemps.es/cima/pdfs/ft/70301/FT_70301.pdf">Ficha técnica Sufenta (AEMPS)</a> · <a href="https://www.bulas.med.br/p/bulas-de-medicamentos/bula/2251/cedilanide.htm">Bula Cedilanide</a></li>
+<li><a href="https://cristalia.com.br/produto/191/bula-profissional">Bula Fenital (fenitoína)</a> · <a href="https://www.cristalia.com.br/produto/215/bula-profissional">Bula fenobarbital sódico</a> · <a href="https://guiafarmaceutico.hsl.org.br/fenobarbital">Guia farmacêutico HSL</a></li></ol>`;
+</script>
+<script src="app.js?v=96ca54800b"></script>
+</body></html>

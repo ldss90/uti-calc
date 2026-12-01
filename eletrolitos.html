@@ -1,0 +1,741 @@
+<!doctype html>
+<html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a6a70">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="UTI calc">
+<link rel="stylesheet" href="app.css?v=96ca54800b">
+<title>Eletrólitos na UTI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: ferramenta de beira-leito — seletor de eletrólito, dados do paciente, indicação; prescrição pronta ao lado (desktop) ou abaixo (celular); texto-base de referência no fim */
+:root{
+  --bg:#F2F5F6; --card:#FFFFFF; --sunk:#E9EFF1; --fg:#13212B; --muted:#5A6B76; --line:#D6DFE3;
+  --accent:#0A6C86; --accent-fg:#FFFFFF; --accent-soft:#DFEFF4;
+  --warn:#8A5200; --warn-bg:#FFF2D9; --info:#2D4F63; --info-bg:#E8F0F5; --danger:#A3242B; --danger-bg:#FCE6E7;
+  --f-head:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E161B; --card:#152129; --sunk:#1B2A33; --fg:#E3ECF0; --muted:#94A7B1; --line:#27363F;
+  --accent:#5CC2DC; --accent-fg:#06222B; --accent-soft:#163541;
+  --warn:#F2B75B; --warn-bg:#3A2A10; --info:#A9C8DA; --info-bg:#1A2C37; --danger:#F08A90; --danger-bg:#3D1719; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E161B; --card:#152129; --sunk:#1B2A33; --fg:#E3ECF0; --muted:#94A7B1; --line:#27363F;
+  --accent:#5CC2DC; --accent-fg:#06222B; --accent-soft:#163541;
+  --warn:#F2B75B; --warn-bg:#3A2A10; --info:#A9C8DA; --info-bg:#1A2C37; --danger:#F08A90; --danger-bg:#3D1719; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);margin:0}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:16px;padding-block:16px 56px}
+h1{font:700 26px/1.15 var(--f-head);margin:4px 0 2px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 14px;max-width:70ch;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{font:600 16px var(--f-head);padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+.tabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+.tool{display:grid;gap:14px;grid-template-columns:1fr}
+@media (min-width:860px){.tool{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}.out{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:12px;min-width:0}
+.grp{display:grid;gap:5px}
+.lab{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{font:500 14px var(--f-body);padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--sunk);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px 16px}
+.row .grp{flex:1 1 140px}
+.num{display:flex;align-items:center;gap:6px}
+.num input{width:100%;max-width:120px;font:500 16px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--sunk);color:var(--fg)}
+.num span{color:var(--muted);font-size:13px}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sep{border:0;border-top:1px dashed var(--line);margin:0}
+.out{background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:12px 14px;display:grid;gap:10px;min-width:0}
+.out h2{font:700 18px/1.2 var(--f-head);margin:0}
+.rx{background:var(--sunk);border-radius:8px;padding:10px 12px;font:14px/1.55 var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.rx:empty::before{content:"—";color:var(--muted)}
+.copy{justify-self:start;font:600 13px var(--f-body);padding:6px 12px;border-radius:6px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+dl.facts{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:0;font-size:14px}
+dl.facts dt{color:var(--muted)}
+dl.facts dd{margin:0;font-variant-numeric:tabular-nums;font-weight:500}
+ul.al{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ul.al li{border-radius:6px;padding:6px 10px;font-size:13.5px;line-height:1.45}
+.al .danger{background:var(--danger-bg);color:var(--danger)}
+.al .warn{background:var(--warn-bg);color:var(--warn)}
+.al .info{background:var(--info-bg);color:var(--info)}
+.mon{font-size:13.5px;margin:0}
+.src{font-size:12.5px;color:var(--muted);margin:0}
+.ref{margin-top:28px}
+.ref h2{font:700 22px/1.2 var(--f-head);margin:0 0 4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-top:10px}
+summary{cursor:pointer;padding:10px 14px;font:600 17px var(--f-head);list-style-position:inside}
+.dbody{padding:0 14px 14px;display:grid;gap:10px;max-width:80ch}
+.dbody h3{font:600 12px var(--f-body);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 0 0}
+.dbody p,.dbody ul{margin:0}
+.dbody ul{padding-left:18px;display:grid;gap:3px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line)}
+thead th{font:600 11.5px var(--f-body);letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+tbody th{font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font:600 10.5px var(--f-body);letter-spacing:.04em;text-transform:uppercase;padding:1px 5px;border-radius:4px;background:var(--warn-bg);color:var(--warn);margin-right:4px;vertical-align:1px}
+.src-list{font-size:13px;padding-left:18px;display:grid;gap:4px}
+.src-list a{color:var(--accent)}
+.foot{color:var(--muted);font-size:13px;margin-top:18px;max-width:75ch}
+@media (prefers-reduced-motion:no-preference){.seg button,.tabs button{transition:background .12s,border-color .12s}}
+</style>
+</head>
+<body data-page="eletrolitos">
+
+
+<main class="wrap">
+<h1>Eletrólitos na UTI</h1>
+<p class="sub">Escolha o eletrólito, preencha o paciente e a indicação: a prescrição sai pronta em ampolas, com volume final, concentração e vazão na bomba. Apresentações: MgSO₄ 10%, gluconato de Ca 10%, bicarbonato de Na 8,4% (frasco 250 mL), NaCl 20% e KCl 19,1%, ampolas de 10 mL.</p>
+
+<div class="tabs" id="tabs" role="group" aria-label="Eletrólito">
+  <button type="button" data-el="k">KCl</button>
+  <button type="button" data-el="mg">MgSO₄</button>
+  <button type="button" data-el="ca">Cálcio</button>
+  <button type="button" data-el="na">NaCl</button>
+  <button type="button" data-el="b">Bicarbonato</button>
+  <button type="button" data-el="cc">ClCr</button>
+</div>
+
+<div class="tool">
+  <div class="panel" id="inputs">
+    <div class="row">
+      <div class="grp"><span class="lab">Peso</span><label class="num" for="kg"><input id="kg" type="number" inputmode="decimal" min="1" max="300" step="1" value="70"><span>kg</span></label></div>
+      <div class="grp" id="g_ac"><span class="lab">Acesso</span><div class="seg" data-key="ac"><button type="button" data-v="p">Periférico</button><button type="button" data-v="c">Central</button></div></div>
+    </div>
+    <div class="row" id="r2">
+      <div class="grp"><span class="lab">Volume</span><div class="seg" data-key="vol"><button type="button" data-v="ok">Tolera</button><button type="button" data-v="r">Restrito</button></div></div>
+      <div class="grp"><span class="lab">Rim</span><div class="seg" data-key="ir"><button type="button" data-v="n">Normal</button><button type="button" data-v="s">ClCr &lt; 30</button></div></div>
+      <div class="grp"><span class="lab">Monitor cardíaco</span><div class="seg" data-key="ecg"><button type="button" data-v="s">Sim</button><button type="button" data-v="n">Não</button></div></div>
+    </div>
+    <hr class="sep">
+    <div id="spec" class="panel" style="padding:0;border:0"></div>
+  </div>
+
+  <section class="out" aria-live="polite">
+    <h2 id="outTitle">Prescrição</h2>
+    <pre class="rx" id="rx"></pre>
+    <button type="button" class="copy" id="copy">Copiar prescrição</button>
+    <dl class="facts" id="facts"></dl>
+    <ul class="al" id="alerts"></ul>
+    <p class="mon" id="mon"></p>
+    <p class="src" id="src"></p>
+  </section>
+</div>
+
+
+
+<section class="ref">
+<h2>Texto-base</h2>
+<p class="sub" style="margin:0">Limites, usos e incompatibilidades conferidos em bula e diretriz. <span class="tag">Diverge</span> marca onde as fontes discordam.</p>
+
+<details open>
+<summary>Regras gerais</summary>
+<div class="dbody">
+<ul>
+  <li>Eletrólito concentrado sempre em bomba de infusão; KCl nunca em bolus nem sem diluir.</li>
+  <li>Central para soluções hipertônicas: NaCl 20%, bicarbonato 8,4%, KCl acima do teto periférico. Limite de osmolaridade para periférico: 800 ou 900 mOsm/L conforme a fonte <span class="tag">Diverge</span>.</li>
+  <li>Hipomagnesemia mantém hipocalemia e hipocalcemia refratárias: dosar e corrigir Mg junto.</li>
+  <li>Hipoalbuminemia subestima Ca total e Mg: na UTI, guiar cálcio pelo Ca iônico.</li>
+</ul>
+<h3>Incompatibilidades conferidas</h3>
+<div class="tw"><table>
+<thead><tr><th>Par</th><th>Resultado</th><th>Fonte</th></tr></thead>
+<tbody>
+<tr><td>Cálcio + bicarbonato ou fosfato</td><td>Precipita</td><td>Bula gluconato de Ca</td></tr>
+<tr><td>Cálcio + ceftriaxona</td><td>Nunca em Y; acima de 28 dias de vida, só sequencial com flush. Proibido no neonato</td><td>Bula gluconato de Ca</td></tr>
+<tr><td>Bicarbonato + catecolaminas (nora, adrenalina, dobuta, dopamina)</td><td>Inativa as aminas</td><td>SmPC bicarbonato 8,4%</td></tr>
+<tr><td>Bicarbonato + amiodarona, labetalol, esmolol, morfina, ondansetrona, succinilcolina, nicardipina, entre outros</td><td>Incompatível em mistura</td><td>SmPC bicarbonato 8,4%</td></tr>
+<tr><td>Bicarbonato + MgSO₄</td><td><span class="tag">Diverge</span>SmPC: incompatível em mistura. Davis: compatível em Y</td><td>SmPC; Davis Drug Guide</td></tr>
+<tr><td>MgSO₄ + gluconato de Ca, KCl, noradrenalina</td><td>Compatível em Y</td><td>Davis Drug Guide</td></tr>
+<tr><td>MgSO₄ + ceftriaxona, cefepima, fenitoína, metilprednisolona, dexametasona, CaCl₂</td><td>Incompatível em Y</td><td>Davis Drug Guide</td></tr>
+<tr><td>KCl + amiodarona</td><td>Compatível como aditivo até 40 mmol/L. Risco de arritmia é interação clínica, não incompatibilidade física</td><td>CHEO Parenteral Manual</td></tr>
+<tr><td>KCl + gluconato de Ca</td><td>Sem incompatibilidade física nas fontes consultadas</td><td>—</td></tr>
+</tbody></table></div>
+</div>
+</details>
+
+<details>
+<summary>KCl 19,1% — 1 ampola = 25,6 mEq</summary>
+<div class="dbody">
+<div class="tw"><table>
+<thead><tr><th></th><th>Periférico</th><th>Central</th></tr></thead>
+<tbody>
+<tr><th>Concentração</th><td>40 mEq/L (NSW) <span class="tag">Diverge</span> até 100 mEq/L em outros protocolos (10 mEq/100 mL)</td><td>Padrão 200 mEq/L; máx. 400 mEq/L (bula), só central</td></tr>
+<tr><th>Velocidade</th><td>10 mEq/h</td><td>20 mEq/h com ECG; 40 mEq/h se K muito baixo, com ECG contínuo <span class="tag">Diverge</span> bula: K &lt; 2,0; MOH: K &lt; 2,5</td></tr>
+<tr><th>Diária</th><td colspan="2">Até 200 mEq/24 h; até 400 mEq/24 h nos casos urgentes (bula)</td></tr>
+</tbody></table></div>
+<h3>Reposição por faixa (MOH Arábia Saudita)</h3>
+<div class="tw"><table>
+<thead><tr><th>K⁺</th><th>Central</th><th>Periférico</th><th>ClCr &lt; 30</th></tr></thead>
+<tbody>
+<tr><td>3,6–3,8</td><td>20 mEq em 1 h</td><td>20 mEq em 2 h</td><td>Não repor</td></tr>
+<tr><td>3,0–3,5</td><td>40 mEq em 2 h</td><td>40 mEq em 4 h</td><td>20 mEq</td></tr>
+<tr><td>2,5–2,9</td><td>60 mEq em 3 h</td><td>40 mEq em 4 h + 20 mEq em 2 h</td><td>20 mEq e redosar</td></tr>
+<tr><td>&lt; 2,5 ou sintomas</td><td>40 mEq em 1 h, repetir após dosagem</td><td>40 mEq em 4 h</td><td>40 mEq em 2 h (central)</td></tr>
+</tbody></table></div>
+<ul>
+  <li>Estimativa: cada 10 mEq eleva o K⁺ em cerca de 0,1 mEq/L. Alvo ≥ 4,0 se possível.</li>
+  <li>Diluir em SF. Evitar SG5% na hipocalemia (a glicose estimula insulina e desloca K para dentro da célula). Nunca em água destilada pura.</li>
+  <li>Somar o K da hidratação, da NPT e do Ringer lactato (4 mEq/L).</li>
+  <li>CAD (consenso 2024): K &lt; 3,5 adia a insulina; K 3,5–5,0 recebe 10–20 mEq por litro de hidratação; K &gt; 5,0 não recebe.</li>
+  <li>Salicilato: K de 4–5 é obrigatório para a alcalinização urinária funcionar.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Sulfato de magnésio 10% — 1 ampola = 1 g = 8,1 mEq = 4 mmol</summary>
+<div class="dbody">
+<div class="tw"><table><tbody>
+<tr><th>Concentração</th><td>Bula: até 20% para IV. A ampola a 10% pode ser usada pura. Padrão de diluição do MOH: 5% (50 mg/mL)</td></tr>
+<tr><th>Velocidade</th><td>Até 150 mg/min (9 g/h), exceto eclâmpsia. Reposição não urgente: ~1 g/h</td></tr>
+<tr><th>Teto</th><td>30–40 g/24 h. IR grave: máx. 20 g/48 h, com Mg sérico frequente (bula)</td></tr>
+<tr><th>Solvente</th><td>SF ou SG5%</td></tr>
+</tbody></table></div>
+<h3>Usos</h3>
+<ul>
+  <li>Hipomagnesemia por faixa: 1,6–1,9 mg/dL → 1–2 g em 2–4 h; 1,0–1,5 → 2–4 g em 4–12 h; &lt; 1,0 → 1–2 g e depois 4–8 g em 12–24 h. ClCr &lt; 30: metade ou menos. Alvo na UTI &gt; 2 mg/dL.</li>
+  <li>Instável (torsades, arritmia por hipoMg/hipoK): 1–2 g em 2–15 min, repetir se persistir.</li>
+  <li>Torsades com pulso: 1 g em 15 min, repetir até 4 g. Sem pulso: 2 g rápido, repetir até 6 g (Manitoba M24).</li>
+  <li>Pré-eclâmpsia/eclâmpsia: ataque 4–6 g em 15–20 min; manutenção 1–2 g/h por 24 h após o parto ou a última convulsão; convulsão recorrente 2 g em 5 min.</li>
+  <li>Asma ou DPOC grave: 2 g em 20 min.</li>
+  <li>Hipocalcemia com hipoMg: SfE sugere 6 g em 24 h junto com o cálcio.</li>
+</ul>
+<h3>Toxicidade (níveis)</h3>
+<div class="tw"><table>
+<thead><tr><th>Efeito</th><th>mg/dL</th><th>mEq/L</th></tr></thead>
+<tbody>
+<tr><td>Terapêutico (eclâmpsia)</td><td>5–9</td><td>4–7</td></tr>
+<tr><td>Perda de reflexos</td><td>&gt; 9</td><td>&gt; 7</td></tr>
+<tr><td>Paralisia respiratória</td><td>&gt; 12</td><td>&gt; 10</td></tr>
+<tr><td>Parada cardíaca</td><td>&gt; 30</td><td>&gt; 25</td></tr>
+</tbody></table></div>
+<p>Manter infusão só com reflexo patelar presente, FR &gt; 16 e diurese &gt; 25 mL/h. Antídoto: gluconato de cálcio 1 g em 10 min. Pode baixar o Ca iônico.</p>
+</div>
+</details>
+
+<details>
+<summary>Gluconato de cálcio 10% — 1 ampola = 1 g = 93 mg Ca = 2,3 mmol = 4,65 mEq</summary>
+<div class="dbody">
+<div class="tw"><table><tbody>
+<tr><th>Bolus</th><td>Diluir a 10–50 mg/mL em SF ou SG5%; máx. 200 mg/min (bula). Central: pode ir puro (100 mg/mL)</td></tr>
+<tr><th>Contínua</th><td>5,8–10 mg/mL; adulto 5,4–21,5 mg/kg/h, ajustar pelo Ca (bula). SfE: 10 amp em 1 L a 50–100 mL/h</td></tr>
+<tr><th>Monitorar</th><td>Ca iônico a cada 4–6 h (intermitente) ou 1–4 h (contínua); ECG no bolus; digoxina exige ECG contínuo</td></tr>
+<tr><th>IR</th><td>Começar na menor dose e dosar a cada 4 h; evitar grandes volumes em DRC dialítica</td></tr>
+</tbody></table></div>
+<h3>Usos</h3>
+<ul>
+  <li>Hipocalcemia sintomática (tetania, convulsão, arritmia) ou Ca iônico &lt; 0,8: 1–2 g em 50–100 mL em 10 min, repetir até sem sintomas, depois infusão contínua.</li>
+  <li>Ca iônico &lt; 1,0 assintomático: 2–4 g em 2 h. Ca iônico 1,0–1,12: 1–2 g em 1–2 h (MOH).</li>
+  <li>Hipercalemia com alteração no ECG: 30 mL em 10 min (UKKA). Não baixa o K: associar insulina 10 UI + glicose 25 g e salbutamol 10–20 mg nebulizado.</li>
+  <li>Intoxicação por BCC: 3–6 g em bolus, repetir a cada 10 min até 4 doses, alvo hipercalcemia leve; associar insulina em alta dose (1 UI/kg + 1 UI/kg/h).</li>
+  <li>Toxicidade por magnésio: 1 g em 10 min.</li>
+  <li>Transfusão maciça: 1 g a cada 3 CH manteve Ca iônico normal (Robinson 2023); guiar por Ca iônico seriado.</li>
+</ul>
+<p><span class="tag">Diverge</span>UKKA (3 g em 10 min) e o consenso de BCC passam do teto de 200 mg/min da bula.</p>
+</div>
+</details>
+
+<details>
+<summary>NaCl 20% — 1 ampola = 2 g = 34,2 mEq Na</summary>
+<div class="dbody">
+<div class="tw"><table><tbody>
+<tr><th>NaCl 3%</th><td>513 mEq/L. Preparos: 6 amp + SF 500 mL → 560 mL (≈ 2,9%); 9 amp + AD 500 mL → 590 mL (≈ 3%); 1,5 amp + AD 85 mL → 100 mL (3%)</td></tr>
+<tr><th>Acesso do 3%</th><td><span class="tag">Diverge</span>alguns protocolos exigem central; outros preferem central e aceitam veia periférica calibrosa. Estudo pediátrico (Pohl 2022, 1.020 infusões periféricas): infiltração 0,9% em bolus e 7,6% em contínua, sem extravasamento grave</td></tr>
+<tr><th>NaCl 20%</th><td>Só central</td></tr>
+</tbody></table></div>
+<h3>Hiponatremia (Society for Endocrinology 2022 / ESE)</h3>
+<ul>
+  <li>Sintomas graves (vômitos persistentes, convulsão, GCS ≤ 8, parada): 150 mL de 3% em 20 min, dosar Na, repetir até 2 vezes ou até +5 mmol/L.</li>
+  <li>Sintomas moderados (náusea sem vômito, confusão, cefaleia): bolus único de 150 mL.</li>
+  <li>Limite: 10 mmol/L nas primeiras 24 h, depois 8 mmol/L por 24 h até Na 130. Alto risco (alcoolismo, desnutrição, hipocalemia, hepatopatia avançada, Na &lt; 105): 8 mmol/L em 24 h.</li>
+  <li>Supercorreção: parar o hipertônico, vigiar diurese, considerar fluido hipotônico com ou sem DDAVP.</li>
+</ul>
+<h3>Hipernatremia (NaCl 0,45% = 77 mEq/L, ou SG5%)</h3>
+<ul>
+  <li>Preparo sem bolsa pronta: SF 0,9% 500 mL + AD 500 mL → 1000 mL; ou AD 1000 mL + NaCl 20% 2¼ amp.</li>
+  <li>Déficit de água livre ≈ ACT × (Na/140 − 1). Queda por litro = (Na da solução − Na sérico) / (ACT + 1). Volume em 24 h = meta / queda por litro + 1 L de perdas insensíveis (Adrogué-Madias).</li>
+  <li>Crônica ou desconhecida: máx. 10 mmol/L em 24 h (0,5/h), risco de edema cerebral. Aguda (&lt; 48 h): baixar até 145 em 24 h.</li>
+  <li>SF só se instável ou sem perfusão; água enteral se possível; SG5% ou 0,45% IV se não. Na a cada 2 h no início.</li>
+</ul>
+<h3>Outros usos</h3>
+<ul>
+  <li>Hipertensão intracraniana: 3% 250 mL em 30 min; ou 23,4% 30 mL central em 15–20 min (equivale a 3,5 amp de NaCl 20%). Contínua: 3% a 1–2 mL/kg/h, até 150 mL/h. Alvo Na 145–155, osmolaridade até 320–340; Na a cada 4 h.</li>
+  <li>Bloqueio de canal de Na (tricíclicos) com pH &gt; 7,55 ou hipocalemia: 3% 1–2 mL/kg.</li>
+  <li>Choque hemorrágico com NaCl 7,5%: os ensaios ROC (250 mL pré-hospitalar) pararam por futilidade, sem benefício sobre SF. Fora da calculadora.</li>
+</ul>
+</div>
+</details>
+
+<details>
+<summary>Bicarbonato de sódio 8,4% — 1 mL = 1 mEq HCO₃ + 1 mEq Na</summary>
+<div class="dbody">
+<div class="tw"><table><tbody>
+<tr><th>4,2%</th><td>8,4% diluído 1:1 em AD ou SG5% (estável 48 h). Usado no BICAR-ICU</td></tr>
+<tr><th>1,26%</th><td>150 mEq/L, isotônico: 150 mL de 8,4% + 850 mL SG5% ou AD. Aceita periférico</td></tr>
+<tr><th>8,4%</th><td>Hipertônico; preferir central. Vesicante</td></tr>
+<tr><th>Solvente</th><td>SG5% ou AD. Em SF a solução fica hipertônica</td></tr>
+</tbody></table></div>
+<h3>Usos</h3>
+<ul>
+  <li>Acidose metabólica grave (pH ≤ 7,20, HCO₃ ≤ 20, PaCO₂ ≤ 45): 4,2% 125–250 mL em 30 min, alvo pH ≥ 7,30, máx. 1 L/24 h. BICAR-ICU: menos óbito só no subgrupo com LRA AKIN 2–3. BICARICU-2 (só LRA 2–3): mortalidade igual (62,1% vs 61,7%), menos TRS (35% vs 50%).</li>
+  <li>Acidose com perda de HCO₃ (diarreia, ATR): déficit ≈ 0,5 × peso × (alvo − atual). Bula da solução isotônica: 2–5 mEq/kg em 4–8 h.</li>
+  <li>Bloqueio de canal de Na (tricíclicos) com QRS &gt; 100 ms: 1–2 mEq/kg em bolus, repetir até estreitar o QRS; depois 1,26% ~250 mL/h. Alvo pH 7,50–7,55. Evitar fenitoína e fisostigmina.</li>
+  <li>Salicilato: 1,26% a 2× a manutenção + 40 mEq de KCl por litro; urina pH 7,5–8; sangue pH ≤ 7,55 e Na ≤ 155. Diálise (EXTRIP): pH &lt; 7,2, alteração mental, hipoxemia nova, nível alto.</li>
+  <li>PCR: não é rotina. Na hipercalemia ou intoxicação por tricíclico: 1 mEq/kg, depois 0,5 mEq/kg a cada 10 min (SmPC).</li>
+  <li>Hipercalemia: não é rotina no tratamento agudo (UKKA). Tratar acidose associada.</li>
+  <li>CAD: só se pH &lt; 7,0 (consenso 2024); rotina não recomendada.</li>
+</ul>
+<p>Efeitos: baixa K⁺ e Ca iônico, sobrecarga de Na e volume, hipernatremia; gera CO₂ que a ventilação precisa eliminar.</p>
+</div>
+</details>
+
+<details>
+<summary>Fontes</summary>
+<div class="dbody">
+<ol class="src-list">
+  <li><a href="https://www.pfizermedical.com/magnesium-sulfate-injection-usp-vial/dosage-admin">Bula sulfato de magnésio (Pfizer)</a></li>
+  <li><a href="https://medlibrary.org/lib/rx/meds/calcium-gluconate/">Bula gluconato de cálcio (FDA)</a></li>
+  <li><a href="https://www.accessdata.fda.gov/drugsatfda_docs/label/2022/019904s021lbl.pdf">Bula KCl concentrado (Baxter, FDA)</a></li>
+  <li><a href="https://www.medicines.org.uk/emc/product/101437/smpc">SmPC bicarbonato de sódio 8,4%</a></li>
+  <li><a href="https://cec.health.nsw.gov.au/therapeutics-safety/high-risk/potassium">NSW Clinical Excellence Commission: potássio IV</a></li>
+  <li><a href="https://www.moh.gov.sa/Ministry/MediaCenter/Publications/Documents/Adults-Electrolyte-Replacement-Therapy-protocol.pdf">MOH Arábia Saudita: reposição de eletrólitos em adultos</a></li>
+  <li><a href="https://www.ukkidney.org/sites/default/files/documents/FINAL%20VERSION%20-%20UKKA%20CLINICAL%20PRACTICE%20GUIDELINE%20-%20MANAGEMENT%20OF%20HYPERKALAEMIA%20IN%20ADULTS%20-%20UPDATED%20JULY%202026_0.pdf">UK Kidney Association: hipercalemia em adultos</a></li>
+  <li><a href="https://www.endocrinology.org/media/xhrhxhxm/emergency-management-of-severe-and-moderately-severely-symptomatic-hyponatraemia-in-adult-patients-2022.pdf">Society for Endocrinology: hiponatremia sintomática (2022)</a></li>
+  <li><a href="https://eprints.whiterose.ac.uk/id/eprint/227887/1/lvaf115.pdf">Beck et al. 2025, Eur J Endocrinol (resume ESE 2014)</a></li>
+  <li><a href="https://gloshospitals.nhs.uk/media/documents/Emergency_Guidance_Acute_Hypocalcaemia_in_Adults.pdf">Society for Endocrinology: hipocalcemia aguda</a></li>
+  <li><a href="https://www.ciusss-capitalenationale.gouv.qc.ca/sites/d8/files/docs/ProfSante/Antidotes/algorithme_bcc_ang_02_2020.pdf">Algoritmo BCC (CAPQ, baseado no consenso de especialistas)</a></li>
+  <li><a href="https://wikijournalclub.org/wiki/BICAR-ICU">BICAR-ICU</a> · <a href="https://www.thebottomline.org.uk/?p=12444">BICARICU-2</a></li>
+  <li><a href="https://canadiem.org/?p=21713">CanadiEM: intoxicação por tricíclicos</a></li>
+  <li><a href="https://cumming.ucalgary.ca/sites/default/files/teams/127/Salicylate%20pearl%20November%202024.pdf">Univ. Calgary: intoxicação por salicilato</a></li>
+  <li><a href="https://healthproviders.sharedhealthmb.ca/download/573/m-medications/26378/m24-magnesium-sulfate-2.pdf">Shared Health Manitoba M24: MgSO₄</a></li>
+  <li><a href="https://www.perinatology.com/Reference/OBRx/Magnesium.htm">Perinatology.com: MgSO₄ na gestação</a></li>
+  <li><a href="https://www.ccjm.org/content/ccjom/92/3/152.full.pdf">CCJM 2025: crises hiperglicêmicas (consenso 2024)</a></li>
+  <li><a href="https://www.surgicalcriticalcare.net/Guidelines/Hypertonic%20Saline%202020.pdf">Salina hipertônica (surgicalcriticalcare.net, 2020)</a> · <a href="https://hr.universityhealthsystem.com/secure/xwebdocs/Pharmacy/Pathways_and_Guidelines/Hypertonic%20Saline%20Use/01-Guidelines%20for%20Use%20of%20Hypertonic%20Saline.pdf">University Health System</a> · <a href="https://ivteam.com/intravenous-literature/peripheral-iv-administration-of-hypertonic-saline/">Pohl 2022</a></li>
+  <li><a href="https://sinaiem.org/foam/hypernatremia/">Sinai EM: hipernatremia (Adrogué &amp; Madias, NEJM 2000)</a> · <a href="https://www.wikem.org/wiki/Hypernatremia">WikEM: hipernatremia</a></li>
+  <li><a href="https://biolincc.nhlbi.nih.gov/studies/rochs_tbi">Ensaios ROC de salina hipertônica</a></li>
+  <li><a href="https://www.drugguide.com/ddo/pview/Davis-Drug-Guide/110879/all/magnesium%20sulfate%20%20parenteral%20">Davis Drug Guide: compatibilidade do MgSO₄</a> · <a href="https://outreach.cheo.on.ca/node/1473">CHEO: amiodarona</a></li>
+  <li><a href="https://www.medschool.umaryland.edu/em/cme/umem-educational-pearls/?id=4228">UMEM: cálcio na transfusão maciça (Robinson 2023)</a></li>
+</ol>
+</div>
+</details>
+<p class="foot">Ferramenta de apoio. Conferir com o protocolo da instituição e com a farmácia clínica.</p>
+</section>
+</main>
+
+<script>
+(function(){
+var st={el:'k',kg:70,ac:'p',vol:'ok',ir:'n',ecg:'s',dose:'lo',
+  k:3.1,ksym:'n',
+  mgInd:'hipo',mg:1.3,msev:'n',pulso:'s',
+  caInd:'hipo',ica:0.95,csym:'n',ch:6,
+  bInd:'grave',ph:7.12,hco3:9,alvo:18,
+  naInd:'hipo',na:118,agudo:'n',hfl:'045',sexo:'M',idoso:'n',risco:'n',naModo:'bolus',age:60,alt:170,cr:1.2,cgw:'auto',irAuto:false};
+try{var sv=JSON.parse(localStorage.getItem('eletro')||'null'); if(sv&&typeof sv==='object'){for(var x in sv){if(x in st) st[x]=sv[x];}}}catch(e){}
+
+function nf(n,d){if(d===undefined)d=1;return Number(n).toLocaleString('pt-BR',{maximumFractionDigits:d});}
+function frac(x){var q=Math.round(x*4)/4,i=Math.floor(q),r=q-i,s=['','¼','½','¾'][Math.round(r*4)];return (i?String(i):(s?'':'0'))+s;}
+function dur(min){return min<60? nf(min,0)+' min' : nf(min/60,1)+' h';}
+function pickBag(drugMl,amount,cmax,bags){for(var i=0;i<bags.length;i++){if(amount/(drugMl+bags[i])<=cmax+1e-9)return bags[i];}return null;}
+function gAmp(g){return (Math.abs(g-Math.round(g))<1e-9? nf(g,0)+' amp' : nf(g*10,1)+' mL')+' ('+nf(g)+' g)';}
+function O(){return {rx:[],facts:[],alerts:[],mon:'',src:''};}
+var acTxt=function(){return st.ac==='c'?'central':'periférico';};
+
+/* ---------- POTÁSSIO ---------- */
+function calcK(){
+  var o=O(),K=+st.k,sev=K<2.5||st.ksym==='s',ir=st.ir==='s',cen=st.ac==='c',restr=st.vol==='r',ecg=st.ecg==='s';
+  o.src='Base: MOH Arábia Saudita (dose por faixa), NSW CEC (40 mEq/L periférico; monitor acima de 10 mEq/h), bula KCl Baxter (teto 400 mEq/L central).';
+  if(!(K>0)){o.alerts.push(['warn','Informe o K⁺ sérico.']);return o;}
+  if(K>=4){o.alerts.push(['info','K⁺ ≥ 4,0: sem reposição IV.']);return o;}
+  var D,extra='';
+  if(K>=3.6){ if(ir){o.alerts.push(['info','K⁺ 3,6–3,9 com ClCr < 30: reposição IV não recomendada.']);return o;}
+    D=20; o.alerts.push(['info','K⁺ 3,6–3,9: repor só se o alvo for ≥ 4,0 (arritmia, cardiopatia).']); }
+  else if(sev){ D=40; extra='Repetir em etapas de 40 mEq, dosando K⁺ após cada uma.'; }
+  else if(K<3.0){ if(ir){D=20;extra='Redosar K⁺ antes de nova etapa.';} else if(cen){D=60;} else {D=40;extra='Depois: mais 20 mEq (7,8 mL) em SF 500 mL em 2 h e redosar.';} }
+  else { D=ir?20:40; }
+  var rmax=cen?((sev&&ecg)?40:20):10;
+  if(ir&&cen) rmax=Math.min(rmax,20);
+  if(!ecg&&rmax>10){rmax=10;o.alerts.push(['warn','Sem monitor cardíaco: vazão limitada a 10 mEq/h.']);}
+  var cmax=cen?(restr?400:200):(restr?100:40);
+  var ml=D/2.56,parts=1,bag=null;
+  while(parts<=6){bag=pickBag(ml/parts,D/parts,cmax/1000,[100,250,500,1000]);if(bag)break;parts++;}
+  var Dp=D/parts,mlp=ml/parts,tot=mlp+bag,conc=Dp/tot*1000,R=rmax,mlh=R*tot/Dp;
+  if(parts>1) o.rx.push(parts+' bolsas iguais, em sequência, cada uma:');
+  o.rx.push('KCl 19,1% '+nf(mlp)+' mL ('+nf(Dp)+' mEq ≈ '+frac(mlp/10)+' amp) + SF 0,9% '+bag+' mL → '+nf(tot,0)+' mL');
+  o.rx.push('IV em bomba a '+nf(mlh,0)+' mL/h ('+R+' mEq/h), em '+nf(Dp/R)+' h, acesso '+acTxt()+'.');
+  if(extra) o.rx.push(extra);
+  o.facts=[['Dose',nf(D)+' mEq = '+nf(ml)+' mL de KCl 19,1%'],['Concentração',nf(conc,0)+' mEq/L'],['Vazão',nf(mlh,0)+' mL/h = '+R+' mEq/h'],['Tempo total',nf(D/R)+' h'],['Elevação esperada','≈ +'+nf(D/100)+' mEq/L (10 mEq ≈ 0,1)']];
+  o.alerts.unshift(['danger','Nunca em bolus nem sem diluir.']);
+  if(R>10) o.alerts.push(['warn','Acima de 10 mEq/h: ECG contínuo obrigatório.']);
+  if(!cen&&restr) o.alerts.push(['warn','100 mEq/L no periférico é o teto de alguns protocolos (10 mEq/100 mL); o NSW limita a 40 mEq/L. Dor e flebite são comuns.']);
+  if(cen&&restr) o.alerts.push(['info','Teto de bula: 400 mEq/L (40 mEq/100 mL), só por via central.']);
+  if(sev&&!cen) o.alerts.push(['warn','Hipocalemia grave só com periférico fica presa a 10 mEq/h: considerar acesso central.']);
+  if(sev&&cen&&ecg) o.alerts.push(['info','40 mEq/h: bula reserva para K < 2,0; MOH para K < 2,5 ou sintomas.']);
+  if(ir) o.alerts.push(['warn','ClCr < 30: dose reduzida à metade; redosar antes de cada etapa.']);
+  o.alerts.push(['info','Dosar Mg: hipomagnesemia mantém a perda renal de K.']);
+  o.alerts.push(['info','Diluir em SF; evitar SG5%. Somar K da hidratação, NPT e RL (4 mEq/L).']);
+  o.mon=sev?'Monitorar: K⁺ após cada 40 mEq; ECG contínuo.':'Monitorar: K⁺ 2 h após o fim; Mg no próximo controle.'+(R>10?' ECG contínuo.':'');
+  return o;
+}
+
+/* ---------- MAGNÉSIO ---------- */
+function mgStep(g,min,label,o){
+  var cen=st.ac==='c',restr=st.vol==='r',ml=g*10,line;
+  if(min===0){ line=label+': MgSO₄ 10% '+gAmp(g)+' puro, IV rápido com flush.'; o.rx.push(line); return; }
+  var bag=restr?null:pickBag(ml,g*1000,50,[50,100,250,500]);
+  var tot=ml+(bag||0),mlh=tot/(min/60);
+  if(bag) line=label+': MgSO₄ 10% '+gAmp(g)+' + SF 0,9% '+bag+' mL → '+nf(tot,0)+' mL, em '+dur(min)+' ('+nf(mlh,mlh<10?1:0)+' mL/h).';
+  else line=label+': MgSO₄ 10% '+gAmp(g)+' puro (100 mg/mL) em bomba, em '+dur(min)+' ('+nf(mlh,mlh<10?1:0)+' mL/h).';
+  o.rx.push(line);
+  var mgmin=g*1000/min;
+  if(mgmin>150.5 && st.mgInd!=='ecl') o.alerts.push(['warn','Etapa acima de 150 mg/min (teto de bula fora da eclâmpsia).']);
+}
+function calcMg(){
+  var o=O(),ind=st.mgInd,hi=st.dose==='hi',ir=st.ir==='s',restr=st.vol==='r',cen=st.ac==='c',total=0,steps=[];
+  o.src='Base: bula MgSO₄ (≤ 20%, ≤ 150 mg/min, teto 30–40 g/dia, 20 g/48 h na IR), MOH Arábia Saudita (faixas), Manitoba M24 (torsades, asma, eclâmpsia), perinatology.com (níveis).';
+  if(ind==='hipo'){
+    var m=+st.mg,sev=st.msev==='s';
+    if(!(m>0)&&!sev){o.alerts.push(['warn','Informe o Mg sérico.']);return o;}
+    if(!sev&&m>=2){o.alerts.push(['info','Mg ≥ 2,0 mg/dL (alvo na UTI > 2): sem reposição.']);return o;}
+    if(sev) steps= ir?[[1,60,'Ataque (repetir se instável)'],[2,hi?720:1440,'Depois']]:[[hi?2:1,15,'Ataque (repetir se instável)'],[hi?8:4,hi?720:1440,'Depois']];
+    else if(m<1) steps= ir?[[2,hi?720:1440,'Reposição']]:[[hi?2:1,hi?30:60,'Ataque'],[hi?8:4,hi?720:1440,'Depois']];
+    else if(m<=1.5) steps= ir?[[1,hi?360:720,'Reposição']]:[[hi?4:2,hi?480:240,'Reposição']];
+    else steps= ir?[[0.5,240,'Reposição']]:[[hi?2:1,hi?240:120,'Reposição']];
+    o.mon='Monitorar: Mg²⁺, K⁺ e Ca 2 h após o ataque, depois a cada 6–12 h; reflexos, FR, PA.';
+    o.alerts.push(['info','Corrigir junto K⁺ e Ca refratários. Hipoalbuminemia subestima o Mg.']);
+  } else if(ind==='tdp'){
+    steps= st.pulso==='n'?[[2,0,'Sem pulso']]:[[hi?2:1,15,'Com pulso']];
+    o.mon='Monitorar: ECG contínuo, K⁺ e Mg, reflexos.';
+  } else if(ind==='ecl'){
+    steps=[[hi?6:4,15,'Ataque']];
+    o.mon='Monitorar: reflexo patelar, FR > 16, diurese > 25 mL/h; Mg a cada 4–6 h se creatinina ≥ 1.';
+  } else if(ind==='eclm'){
+    var gh=ir?0.5:(hi?2:1),mlh=restr?gh*10:gh*20;
+    o.rx.push(restr? 'MgSO₄ 10% puro (100 mg/mL) em bomba a '+nf(mlh)+' mL/h ('+nf(gh)+' g/h).' : 'MgSO₄ 10% 10 amp + SF 0,9% 100 mL → 200 mL (50 mg/mL), a '+nf(mlh)+' mL/h ('+nf(gh)+' g/h).');
+    o.rx.push('Manter até 24 h após o parto ou a última convulsão.');
+    o.facts=[['Dose',nf(gh)+' g/h = '+nf(gh*8.1)+' mEq/h'],['Em 24 h',nf(gh*24)+' g']];
+    if(ir) o.alerts.push(['warn','IR/oligúria (< 100 mL em 4 h): 0,5 g/h.']);
+    if(gh*24>40) o.alerts.push(['warn','2 g/h por 24 h somam 48 g, acima do teto diário de bula (30–40 g): guiar por Mg sérico e clínica.']);
+    o.alerts.push(['danger','Suspender se reflexo patelar ausente, FR ≤ 16 ou diurese ≤ 25 mL/h. Antídoto: gluconato de Ca 1 g em 10 min.']);
+    o.alerts.push(['info','Nível terapêutico 4–7 mEq/L (5–9 mg/dL); perda de reflexo acima de 7 mEq/L; paralisia respiratória acima de 10.']);
+    o.mon='Monitorar: reflexo patelar, FR, diurese horária; Mg a cada 4–6 h se creatinina ≥ 1.';
+    return o;
+  } else if(ind==='asma'){
+    steps=[[2,20,'Dose única']];
+    o.mon='Monitorar: PA, FR, reflexos.';
+  }
+  steps.forEach(function(s){mgStep(s[0],s[1],s[2],o);total+=s[0];});
+  if(ind==='tdp') o.rx.push(st.pulso==='n'?'Repetir até 2 vezes (máx. 6 g).':'Repetir até total de 4 g.');
+  if(ind==='ecl'){o.rx.push('Convulsão recorrente: 2 g em 5 min. Depois: manutenção 1–2 g/h.');
+    o.alerts.push(['danger','Suspender se reflexo ausente, FR ≤ 16 ou diurese ≤ 25 mL/h. Antídoto: gluconato de Ca 1 g em 10 min.']);}
+  if(total) o.facts=[['Dose',nf(total)+' g = '+nf(total*8.1)+' mEq = '+nf(total*4)+' mmol'],['Ampolas',nf(total)+' (10 mL cada)']];
+  if(ir) o.alerts.push(['warn','ClCr < 30: dose reduzida; teto 20 g/48 h com Mg sérico frequente.']);
+  if(restr&&!cen) o.alerts.push(['info','Ampola pura (10%) cabe no teto de bula (≤ 20%), mas irrita veia periférica.']);
+  o.alerts.push(['info','Teto diário: 30–40 g. Pode baixar o Ca iônico.']);
+  return o;
+}
+
+/* ---------- CÁLCIO ---------- */
+function caBolus(g,min,label,o){
+  var cen=st.ac==='c',restr=st.vol==='r',ml=g*10,bag,line;
+  if(restr&&cen){ line=label+': gluconato de Ca 10% '+gAmp(g)+' puro, em '+dur(min)+' ('+nf(ml/(min/60),0)+' mL/h).'; }
+  else { bag=g<=3?50:100; if(g>3&&!restr&&g>=4) bag=100; if(!restr&&label.indexOf('Reposição')===0) bag=Math.max(bag,100);
+    var tot=ml+bag; line=label+': gluconato de Ca 10% '+gAmp(g)+' + SF 0,9% ou SG5% '+bag+' mL → '+tot+' mL ('+nf(g*1000/tot,0)+' mg/mL), em '+dur(min)+' ('+nf(tot/(min/60),0)+' mL/h).'; }
+  o.rx.push(line);
+  var r=g*1000/min; if(r>200.5) o.alerts.push(['warn','Esta etapa dá '+nf(r,0)+' mg/min, acima do teto de bula (200 mg/min). Para respeitá-lo: ≥ '+nf(g*5,0)+' min.']);
+}
+function caCont(o,restr){
+  var kg=+st.kg||70,lo=5.4*kg,hi=21.5*kg,c=restr?20:10;
+  o.rx.push(restr?'Contínua: gluconato de Ca 10% 10 amp + SF 0,9% 400 mL → 500 mL (20 mg/mL).':'Contínua: gluconato de Ca 10% 10 amp + SF 0,9% ou SG5% 900 mL → 1000 mL (10 mg/mL).');
+  var rate=st.dose==='hi'?hi:lo;
+  o.rx.push('Iniciar a '+nf(rate/c,0)+' mL/h ('+nf(rate,0)+' mg/h) e ajustar pelo Ca iônico.');
+  o.facts.push(['Faixa de bula',nf(lo/c,0)+'–'+nf(hi/c,0)+' mL/h (5,4–21,5 mg/kg/h)']);
+  if(!restr) o.facts.push(['SfE','50–100 mL/h desta solução']);
+  if(restr) o.alerts.push(['info','20 mg/mL é o padrão do MOH; a bula indica 5,8–10 mg/mL para contínua.']);
+}
+function calcCa(){
+  var o=O(),ind=st.caInd,hi=st.dose==='hi',ir=st.ir==='s',restr=st.vol==='r',cen=st.ac==='c';
+  o.src='Base: bula gluconato de Ca (10–50 mg/mL; ≤ 200 mg/min; contínua 5,8–10 mg/mL), MOH Arábia Saudita, Society for Endocrinology, UKKA, consenso BCC, Robinson 2023.';
+  if(ind==='hipo'){
+    var i=+st.ica,sym=st.csym==='s'||(i>0&&i<0.8);
+    if(!(i>0)&&!sym){o.alerts.push(['warn','Informe o Ca iônico (mmol/L).']);return o;}
+    if(!sym&&i>=1.12){o.alerts.push(['info','Ca iônico ≥ 1,12: sem reposição.']);return o;}
+    if(sym){caBolus(hi?2:1,10,'Bolus',o);o.rx.push('Repetir a cada 30–60 min até sem sintomas; depois:');caCont(o,restr);}
+    else if(i<1.0){caBolus(hi?4:2,120,'Reposição',o);}
+    else {caBolus(hi?2:1,hi?120:60,'Reposição',o);}
+    o.mon=sym?'Monitorar: ECG no bolus; Ca iônico 4 h após o ataque, depois a cada 1–4 h na contínua; Mg, P, K.':'Monitorar: Ca iônico 6–12 h após; Mg, P, K.';
+  } else if(ind==='hk'){
+    caBolus(3,10,'Hipercalemia',o);
+    o.alerts.push(['info','Cálcio estabiliza a membrana, não baixa o K. Associar insulina regular 10 UI + glicose 25 g IV; salbutamol 10–20 mg nebulizado como adjuvante.']);
+    o.alerts.push(['info','Na PCR por hipercalemia a UKKA prefere CaCl₂ 10 mL.']);
+    o.mon='Monitorar: ECG contínuo; reavaliar após a dose.';
+  } else if(ind==='bcc'){
+    caBolus(hi?6:3,10,'Bolus',o);
+    o.rx.push('Repetir a cada 10 min até 4 doses; alvo hipercalcemia leve.');
+    o.alerts.push(['info','Associar insulina regular em alta dose: 1 UI/kg em bolus + 1 UI/kg/h, até 10 UI/kg/h, com glicose para euglicemia.']);
+    o.mon='Monitorar: Ca total/iônico após 4 doses; glicemia e K com insulina.';
+  } else if(ind==='mgtox'){
+    caBolus(1,10,'Antídoto',o);
+    o.alerts.push(['danger','Suspender o MgSO₄ e garantir via aérea/oxigênio.']);
+    o.mon='Monitorar: FR, reflexos, Mg sérico.';
+  } else if(ind==='tm'){
+    var n=+st.ch||0;
+    caBolus(1,10,'A cada 3 CH',o);
+    o.facts.push(['Até agora','≈ '+nf(n/3)+' g para '+nf(n,0)+' CH']);
+    o.alerts.push(['info','1 g a cada 3 CH manteve Ca iônico normal em 24 h (Robinson 2023). Guiar por Ca iônico seriado.']);
+    o.mon='Monitorar: Ca iônico seriado durante o protocolo.';
+  } else if(ind==='cont'){
+    caCont(o,restr);
+    o.mon='Monitorar: Ca iônico a cada 1–4 h.';
+  }
+  o.alerts.unshift(['danger','Não infundir com bicarbonato ou fosfato (precipita). Ceftriaxona: nunca em Y.']);
+  if(!cen) o.alerts.push(['warn','Vesicante: veia calibrosa e vigiar o sítio.']);
+  if(ir) o.alerts.push(['warn','ClCr < 30: começar na menor dose e dosar Ca a cada 4 h; evitar grandes volumes na DRC dialítica.']);
+  o.alerts.push(['info','Em uso de digoxina: ECG contínuo. Corrigir Mg se baixo.']);
+  return o;
+}
+
+/* ---------- SÓDIO ---------- */
+function tbw(){var kg=+st.kg||70,f=st.sexo==='M'?(st.idoso==='s'?0.5:0.6):(st.idoso==='s'?0.45:0.5);return kg*f;}
+function calcNa(){
+  var o=O(),ind=st.naInd,hi=st.dose==='hi',cen=st.ac==='c',restr=st.vol==='r',kg=+st.kg||70;
+  o.src='Base: Society for Endocrinology 2022 / ESE 2014 (hiponatremia), protocolos de salina hipertônica (UT 2020, University Health System), CanadiEM (tricíclicos).';
+  if(ind==='hipo'||ind==='hipom'){
+    var n=+st.na; if(!(n>0)){o.alerts.push(['warn','Informe o Na sérico.']);return o;}
+    if(n>=135){o.alerts.push(['info','Na ≥ 135: sem hiponatremia.']);return o;}
+    var T=tbw(),d=(513-n)/(T+1)*0.15,risk=st.risco==='s'||n<105,lim=risk?8:10;
+    o.rx.push('Preparo: NaCl 20% 6 amp + SF 0,9% 500 mL → 560 mL (≈ 3%).');
+    o.rx.push('Infundir 150 mL em 20 min (450 mL/h)'+(ind==='hipo'?'; dosar Na; repetir até 2 vezes ou até +5 mmol/L.':', dose única.'));
+    o.rx.push('Sem bolsa pronta: NaCl 20% 22,5 mL (2¼ amp) + AD 127,5 mL → 150 mL a 3%.');
+    o.facts=[['Água corporal',nf(T)+' L'],['Δ Na por bolus','≈ +'+nf(d)+' mmol/L (Adrogué-Madias)'],['Meta','+5 mmol/L'+(ind==='hipo'?' na 1ª hora':' em 24 h')],['Limite 24 h',lim+' mmol/L'+(risk?' (alto risco)':'; depois 8/24 h')]];
+    if(n<105) o.alerts.push(['warn','Na < 105: alto risco de desmielinização, limite 8 mmol/L em 24 h.']);
+    o.alerts.push(['warn','Supercorreção: parar o hipertônico, vigiar diurese, considerar fluido hipotônico ± DDAVP. A diurese aquosa faz a fórmula subestimar a subida.']);
+    if(!cen) o.alerts.push(['info','3% em periférico: protocolos divergem (central obrigatório em alguns; veia calibrosa aceita em outros).']);
+    o.alerts.push(['info','Sintomas graves: vômitos persistentes, convulsão, GCS ≤ 8. Moderados: náusea sem vômito, confusão, cefaleia.']);
+    o.mon='Monitorar: Na após cada bolus, depois em 6 h, 12 h e diariamente; diurese.';
+  } else if(ind==='hiper'){
+    var nh=+st.na; if(!(nh>0)){o.alerts.push(['warn','Informe o Na sérico.']);return o;}
+    if(nh<=145){o.alerts.push(['info','Na ≤ 145: sem hipernatremia.']);return o;}
+    var Th=tbw(),ci=st.hfl==='sg5'?0:77,dl=(nh-ci)/(Th+1),ac=st.agudo==='s',alvo=ac?Math.max(nh-145,0):Math.min(10,nh-145);
+    var L=alvo/dl+1,mlh=L*1000/24,defw=Th*(nh/140-1);
+    if(st.hfl==='sg5') o.rx.push('SG5% IV em bomba a '+nf(mlh,0)+' mL/h nas próximas 24 h.');
+    else { o.rx.push('NaCl 0,45% (77 mEq/L) IV em bomba a '+nf(mlh,0)+' mL/h nas próximas 24 h.');
+      o.rx.push('Sem bolsa pronta: SF 0,9% 500 mL + AD 500 mL → 1000 mL (0,45%); ou AD 1000 mL + NaCl 20% 22,5 mL (2¼ amp) → 1022 mL (≈ 0,44%).'); }
+    o.rx.push('Dosar Na a cada 2 h no início e recalcular.');
+    o.facts=[['Água corporal',nf(Th)+' L'],['Déficit de água livre','≈ '+nf(defw)+' L'],['Δ Na por litro','≈ −'+nf(dl)+' mmol/L (Adrogué-Madias)'],['Meta em 24 h','−'+nf(alvo,0)+' mmol/L'+(ac?' (até Na 145)':' (máx. 10; 0,5/h)')],['Volume em 24 h',nf(L)+' L (inclui 1 L de perdas insensíveis)']];
+    if(!ac) o.alerts.push(['warn','Crônica: no máximo 10 mmol/L em 24 h; queda rápida arrisca edema cerebral e convulsão.']);
+    else o.alerts.push(['info','Aguda (< 48 h): pode-se baixar até 145 em 24 h.']);
+    o.alerts.push(['warn','A conta não inclui perdas em curso (diurese, dreno, diarreia): somar ao volume ou recalcular com o Na seguinte.']);
+    o.alerts.push(['info','Instabilidade hemodinâmica: SF 0,9% primeiro até perfusão restaurada; depois hipotônico. Paciente que bebe ou tem sonda: água livre enteral é preferível.']);
+    if(st.hfl==='sg5') o.alerts.push(['info','SG5% sem sódio: maior queda por litro; vigiar glicemia.']);
+    if(st.vol==='r') o.alerts.push(['warn','Volume restrito: SG5% dá a mesma correção com menos volume; considerar água por sonda.']);
+    o.alerts.push(['info','Diabetes insípido central: DDAVP.']);
+    o.src='Base: Adrogué & Madias (NEJM 2000) via Sinai EM; WikEM (déficit de água livre).';
+    o.mon='Monitorar: Na a cada 2 h no início; diurese e balanço; glicemia se SG5%.';
+    return o;
+  } else if(ind==='hic'){
+    if(st.naModo==='cont'){
+      var rate=Math.min((hi?2:1)*kg,150);
+      o.rx.push('Preparo: NaCl 20% 6 amp + SF 0,9% 500 mL → 560 mL (≈ 3%).');
+      o.rx.push('Infundir a '+nf(rate,0)+' mL/h ('+(hi?2:1)+' mL/kg/h, máx. 150 mL/h).');
+    } else if(restr&&cen){
+      o.rx.push('NaCl 20% 35 mL (3½ amp) puro, central, em 15–20 min (≈ 7 g, como 23,4% 30 mL).');
+      o.alerts.push(['info','Equivalência calculada aqui: 23,4% 30 mL tem 7 g de NaCl.']);
+    } else {
+      o.rx.push('NaCl 20% 4 amp + AD 225 mL → 265 mL (≈ 3%).');
+      o.rx.push('Infundir 250 mL em 30 min (500 mL/h).');
+    }
+    o.facts=[['Alvo','Na 145–155; osmolaridade até 320–340'],['Na sérico','a cada 4 h']];
+    o.alerts.push(['danger','NaCl 20% puro só por via central.']);
+    if(!cen) o.alerts.push(['info','3% em periférico: protocolos divergem; veia calibrosa quando aceito.']);
+    o.mon='Monitorar: Na a cada 4 h; osmolaridade; PIC.';
+  } else if(ind==='tca'){
+    var v=(hi?2:1)*kg;
+    o.rx.push('Preparo: NaCl 20% 6 amp + SF 0,9% 500 mL → 560 mL (≈ 3%).');
+    o.rx.push('Infundir '+nf(v,0)+' mL ('+(hi?2:1)+' mL/kg).');
+    o.alerts.push(['info','Segunda linha ao bicarbonato: usar se pH > 7,55, hipocalemia importante ou bicarbonato indisponível.']);
+    o.mon='Monitorar: QRS, Na, pH.';
+  } else if(ind==='prep'){
+    o.rx.push('NaCl 3% (513 mEq/L):');
+    o.rx.push('• 1½ amp NaCl 20% (15 mL) + AD 85 mL → 100 mL');
+    o.rx.push('• 4 amp + AD 225 mL → 265 mL');
+    o.rx.push('• 6 amp + SF 0,9% 500 mL → 560 mL (≈ 2,9%)');
+    o.rx.push('• 9 amp + AD 500 mL → 590 mL (≈ 3%)');
+    o.alerts.push(['info','Diluir em SF ou AD; em SF a conta inclui o NaCl do próprio soro.']);
+  }
+  return o;
+}
+
+/* ---------- BICARBONATO ---------- */
+function calcB(){
+  var o=O(),ind=st.bInd,hi=st.dose==='hi',cen=st.ac==='c',restr=st.vol==='r',kg=+st.kg||70,ir=st.ir==='s';
+  o.src='Base: BICAR-ICU e BICARICU-2, SmPC bicarbonato 8,4%, bula da solução isotônica (2–5 mEq/kg em 4–8 h), CanadiEM, Univ. Calgary, UKKA, consenso CAD 2024.';
+  if(ind==='grave'){
+    var X=hi?125:62.5,ph=+st.ph,h=+st.hco3;
+    o.rx.push('Bicarbonato de Na 8,4% '+nf(X)+' mL + AD '+nf(X)+' mL → '+nf(2*X,0)+' mL (4,2%), em 30 min ('+nf(4*X,0)+' mL/h).');
+    o.rx.push('Repetir conforme gasometria; alvo pH ≥ 7,30; máx. 1 L de 4,2%/24 h.');
+    if(!cen&&!restr) o.rx.push('Alternativa periférica: 1,26% (150 mL 8,4% + 850 mL SG5%), '+nf(X/0.15,0)+' mL para a mesma dose.');
+    if(cen&&restr) o.rx.push('Restrição de volume: 8,4% puro '+nf(X)+' mL em 30 min ('+nf(2*X,0)+' mL/h).');
+    o.facts=[['Dose',nf(X)+' mEq HCO₃ (+ '+nf(X)+' mEq Na)'],['Critério BICAR-ICU','pH ≤ 7,20, HCO₃ ≤ 20, PaCO₂ ≤ 45']];
+    if(ph>7.2) o.alerts.push(['warn','pH acima de 7,20: fora do critério dos ensaios.']);
+    if(h>20) o.alerts.push(['warn','HCO₃ acima de 20: fora do critério dos ensaios.']);
+    o.alerts.push(['info','BICAR-ICU: menos óbito só no subgrupo com LRA AKIN 2–3. BICARICU-2 (só LRA 2–3): mortalidade igual, menos TRS (35% vs 50%).']);
+    if(!cen) o.alerts.push(['warn','4,2% é hipertônico: preferir central; no periférico, veia calibrosa.']);
+    o.mon='Monitorar: gasometria 1–4 h após cada dose; Na, K, Ca iônico.';
+  } else if(ind==='perda'){
+    var a=+st.alvo,c=+st.hco3,def=0.5*kg*(a-c);
+    if(!(def>0)){o.alerts.push(['warn','Informe HCO₃ atual menor que o alvo.']);return o;}
+    var mk=hi?5:2,dose=Math.min(def,mk*kg),t=hi?4:8;
+    if(cen&&restr){
+      o.rx.push('Bicarbonato de Na 8,4% '+nf(dose,0)+' mL puro, central, em '+t+' h ('+nf(dose/t,0)+' mL/h).');
+    } else {
+      var v=dose/0.15,nb=Math.ceil(v/1000);
+      o.rx.push('Preparo por litro: bicarbonato 8,4% 150 mL + SG5% 850 mL → 1000 mL (1,26%, 150 mEq/L).');
+      o.rx.push('Infundir '+nf(v,0)+' mL ('+nb+' bolsa'+(nb>1?'s':'')+') em '+t+' h ('+nf(v/t,0)+' mL/h).');
+      if(restr) o.alerts.push(['warn','Volume restrito com acesso periférico: 1,26% é o único seguro no periférico; considerar central para 8,4%.']);
+    }
+    o.facts=[['Déficit estimado',nf(def,0)+' mEq (0,5 × peso × Δ)'],['Dose desta etapa',nf(dose,0)+' mEq ('+(dose<def?mk+' mEq/kg':'déficit total')+')'],['Carga de Na',nf(dose,0)+' mEq']];
+    o.mon='Monitorar: gasometria ao fim da etapa; Na, K, Ca iônico; volume.';
+  } else if(ind==='tca'){
+    var b=(hi?2:1)*kg;
+    o.rx.push('Bolus: bicarbonato de Na 8,4% '+nf(b,0)+' mL ('+(hi?2:1)+' mEq/kg) IV rápido; repetir a cada poucos minutos até QRS < 100 ms.');
+    o.rx.push('Depois: 150 mL 8,4% + SG5% 850 mL (1,26%) a ~250 mL/h, titular por QRS e pH.');
+    o.facts=[['Indicação','QRS > 100 ms'],['Alvo','pH 7,50–7,55; QRS < 100 ms']];
+    o.alerts.push(['info','Se pH > 7,55 ou hipocalemia: NaCl 3% 1–2 mL/kg (aba NaCl).']);
+    o.alerts.push(['warn','Evitar fenitoína e fisostigmina. Convulsão: benzodiazepínico.']);
+    o.mon='Monitorar: ECG, gasometria após 2–4 bolus, Na, K, Ca iônico.';
+  } else if(ind==='sal'){
+    var man=kg>20?60+(kg-20):kg*2.5,r=2*man;
+    o.rx.push('Bicarbonato de Na 8,4% 150 mL + SG5% 850 mL'+(ir?'':' + KCl 19,1% 15 mL (38,4 mEq)')+' → '+(ir?'1000':'1015')+' mL.');
+    o.rx.push('Infundir a '+nf(r,0)+' mL/h (2× manutenção).');
+    o.facts=[['Alvos','urina pH 7,5–8; sangue pH ≤ 7,55; Na ≤ 155; K 4–5']];
+    if(ir) o.alerts.push(['warn','Oligúria/anúria: sem KCl até a função renal voltar; avaliar diálise.']);
+    o.alerts.push(['info','Diálise (EXTRIP): pH < 7,2, alteração mental, hipoxemia nova, falha do tratamento ou nível muito alto.']);
+    o.mon='Monitorar: pH urinário a cada 2 h; salicilato e eletrólitos a cada 2 h.';
+  } else if(ind==='pcr'){
+    o.rx.push('Bicarbonato de Na 8,4% '+nf(kg,0)+' mL (1 mEq/kg) IV; depois '+nf(kg/2,0)+' mL (0,5 mEq/kg) a cada 10 min conforme gasometria.');
+    o.alerts.push(['warn','Não é rotina na PCR. Usar se hipercalemia ou intoxicação por tricíclico.']);
+  } else if(ind==='cad'){
+    var p=+st.ph;
+    if(p>0&&p<7.0) o.rx.push('pH < 7,0: considerar bicarbonato (o consenso 2024 não fixa dose no trecho consultado).');
+    else o.rx.push('pH ≥ 7,0: bicarbonato não indicado na CAD.');
+    o.alerts.push(['info','K < 3,5: adiar insulina até > 3,5. K 3,5–5,0: 10–20 mEq por litro de hidratação. K > 5,0: sem K, redosar em 2 h.']);
+  } else if(ind==='hk'){
+    o.rx.push('Não usar bicarbonato como tratamento rotineiro da hipercalemia aguda (UKKA).');
+    o.alerts.push(['info','Se houver acidose metabólica associada, tratar a acidose (opção "Acidose grave"). Estabilização: aba Cálcio.']);
+  }
+  if(ind!=='hk'&&!(ind==='cad'&&!(+st.ph<7.0))) o.alerts.unshift(['danger','Via exclusiva: inativa catecolaminas e precipita com cálcio; SmPC também lista amiodarona e MgSO₄ como incompatíveis em mistura.']);
+  if(ind!=='hk'&&ind!=='cad'){
+    o.alerts.push(['info','Diluir em SG5% ou AD. Pode baixar K⁺ e Ca iônico; somar a carga de Na e volume; gera CO₂ que a ventilação precisa eliminar.']);
+    if(!cen&&(ind==='tca'||ind==='pcr')) o.alerts.push(['warn','8,4% é vesicante: preferir central; no periférico, veia calibrosa.']);
+  }
+  return o;
+}
+
+/* ---------- CLEARANCE DE CREATININA ---------- */
+function calcCC(){
+  var o=O(),age=+st.age,kg=+st.kg,h=+st.alt,cr=+st.cr,f=st.sexo==='F';
+  o.src='Cockcroft-Gault: (140 − idade) × peso / (72 × creatinina), × 0,85 se mulher. Peso ideal (Devine): 50 kg (homem) ou 45,5 kg (mulher) + 0,9 × (altura − 152,4 cm); ajustado = ideal + 0,4 × (real − ideal).';
+  if(!(age>0&&kg>0&&cr>0)){o.alerts.push(['warn','Preencha idade, peso e creatinina.']);return o;}
+  var ibw=h>0?(f?45.5:50)+0.9*(h-152.4):null,adj=ibw?ibw+0.4*(kg-ibw):null,use=kg,lab='real';
+  if(st.cgw==='ideal'&&ibw){use=ibw;lab='ideal';}
+  else if(st.cgw==='ajust'&&adj){use=adj;lab='ajustado';}
+  else if(st.cgw==='auto'&&ibw){ if(kg<ibw){lab='real (abaixo do ideal)';} else if(kg>1.3*ibw){use=adj;lab='ajustado (peso > 130% do ideal)';} else {use=ibw;lab='ideal';} }
+  var c=Math.round((140-age)*use/(72*cr)*(f?0.85:1));
+  o.rx.push('ClCr ≈ '+c+' mL/min (Cockcroft-Gault)');
+  o.facts=[['Peso usado',nf(use)+' kg ('+lab+')']];
+  if(ibw) o.facts.push(['Peso ideal',nf(ibw)+' kg']);
+  if(adj&&kg>ibw) o.facts.push(['Peso ajustado',nf(adj)+' kg']);
+  o.facts.push(['Faixa',c<15?'< 15':c<30?'15–29':c<60?'30–59':'≥ 60']);
+  if(c<30){ if(st.ir!=='s'){st.ir='s';st.irAuto=true;} o.alerts.push(['warn','ClCr < 30: "Rim" marcado como ClCr < 30 nas outras abas.']); }
+  else if(st.irAuto){ st.ir='n';st.irAuto=false; }
+  if(!ibw) o.alerts.push(['warn','Sem altura: usando peso real.']);
+  o.alerts.push(['info','Só vale com creatinina estável: na LRA em evolução superestima a função renal.']);
+  o.alerts.push(['info','Idoso, caquexia ou amputação: creatinina baixa pela pouca massa muscular superestima o ClCr.']);
+  return o;
+}
+
+/* ---------- CONTROLES ESPECÍFICOS ---------- */
+var SPEC={
+  cc:function(){return [num('age','Idade','anos',1),num('alt','Altura','cm',1),num('cr','Creatinina','mg/dL',0.1),seg('sexo','Sexo',[['M','Masc.'],['F','Fem.']]),seg('cgw','Peso usado',[['auto','Automático'],['real','Real'],['ideal','Ideal'],['ajust','Ajustado']])];},
+  k:function(){return [num('k','K⁺ sérico','mEq/L',0.1),seg('ksym','Arritmia ou sintomas',[['n','Não'],['s','Sim']])];},
+  mg:function(){var a=[seg('mgInd','Indicação',[['hipo','Hipomagnesemia'],['tdp','Torsades'],['ecl','Eclâmpsia: ataque'],['eclm','Eclâmpsia: manutenção'],['asma','Asma/DPOC grave']])];
+    if(st.mgInd==='hipo'){a.push(num('mg','Mg sérico','mg/dL',0.1));a.push(seg('msev','Instável ou arritmia',[['n','Não'],['s','Sim']]));}
+    if(st.mgInd==='tdp') a.push(seg('pulso','Pulso',[['s','Com pulso'],['n','Sem pulso']]));
+    if(st.mgInd!=='asma'&&!(st.mgInd==='tdp'&&st.pulso==='n')) a.push(seg('dose','Ponto da faixa de dose',[['lo','Menor'],['hi','Maior']]));
+    return a;},
+  ca:function(){var a=[seg('caInd','Indicação',[['hipo','Hipocalcemia'],['hk','Hipercalemia com ECG'],['bcc','Intoxicação por BCC'],['mgtox','Toxicidade por Mg'],['tm','Transfusão maciça'],['cont','Infusão contínua']])];
+    if(st.caInd==='hipo'){a.push(num('ica','Ca iônico','mmol/L',0.01));a.push(seg('csym','Tetania, convulsão ou arritmia',[['n','Não'],['s','Sim']]));}
+    if(st.caInd==='tm') a.push(num('ch','CH transfundidos','unid.',1));
+    if(st.caInd==='hipo'||st.caInd==='bcc'||st.caInd==='cont') a.push(seg('dose','Ponto da faixa de dose',[['lo','Menor'],['hi','Maior']]));
+    return a;},
+  na:function(){var a=[seg('naInd','Indicação',[['hipo','Hiponatremia: sintomas graves'],['hipom','Hiponatremia: sintomas moderados'],['hiper','Hipernatremia'],['hic','Hipertensão intracraniana'],['tca','Bloqueio de canal de Na'],['prep','Só preparar 3%']])];
+    if(st.naInd==='hipo'||st.naInd==='hipom'){a.push(num('na','Na sérico','mmol/L',1));a.push(seg('sexo','Sexo',[['M','Masc.'],['F','Fem.']]));a.push(seg('idoso','Idoso',[['n','Não'],['s','Sim']]));a.push(seg('risco','Alcoolismo, desnutrição, hipoK ou hepatopatia',[['n','Não'],['s','Sim']]));}
+    if(st.naInd==='hiper'){a.push(num('na','Na sérico','mmol/L',1));a.push(seg('sexo','Sexo',[['M','Masc.'],['F','Fem.']]));a.push(seg('idoso','Idoso',[['n','Não'],['s','Sim']]));a.push(seg('agudo','Instalação',[['n','> 48 h ou desconhecida'],['s','< 48 h']]));a.push(seg('hfl','Solução',[['045','NaCl 0,45%'],['sg5','SG5%']]));}
+    if(st.naInd==='hic'){a.push(seg('naModo','Modo',[['bolus','Bolus'],['cont','Contínua']]));if(st.naModo==='cont')a.push(seg('dose','Vazão',[['lo','1 mL/kg/h'],['hi','2 mL/kg/h']]));}
+    if(st.naInd==='tca') a.push(seg('dose','Dose',[['lo','1 mL/kg'],['hi','2 mL/kg']]));
+    return a;},
+  b:function(){var a=[seg('bInd','Indicação',[['grave','Acidose metabólica grave'],['perda','Perda de HCO₃ (diarreia, ATR)'],['tca','Bloqueio de canal de Na'],['sal','Salicilato'],['pcr','PCR'],['cad','CAD'],['hk','Hipercalemia']])];
+    if(st.bInd==='grave'||st.bInd==='cad') a.push(num('ph','pH','',0.01));
+    if(st.bInd==='grave'||st.bInd==='perda') a.push(num('hco3','HCO₃ atual','mEq/L',1));
+    if(st.bInd==='perda') a.push(num('alvo','HCO₃ alvo','mEq/L',1));
+    if(st.bInd==='grave') a.push(seg('dose','Volume de 4,2%',[['lo','125 mL'],['hi','250 mL']]));
+    if(st.bInd==='perda') a.push(seg('dose','Ritmo (bula: 2–5 mEq/kg)',[['lo','2 mEq/kg em 8 h'],['hi','até 5 mEq/kg em 4 h']]));
+    if(st.bInd==='tca') a.push(seg('dose','Bolus',[['lo','1 mEq/kg'],['hi','2 mEq/kg']]));
+    return a;}
+};
+function seg(key,label,opts){var g=document.createElement('div');g.className='grp';
+  g.innerHTML='<span class="lab">'+label+'</span><div class="seg" data-key="'+key+'">'+opts.map(function(p){return '<button type="button" data-v="'+p[0]+'">'+p[1]+'</button>';}).join('')+'</div>';return g;}
+function num(key,label,unit,step){var g=document.createElement('div');g.className='grp';
+  g.innerHTML='<span class="lab">'+label+'</span><label class="num" for="f_'+key+'"><input id="f_'+key+'" data-num="'+key+'" type="number" inputmode="decimal" step="'+step+'" value="'+st[key]+'"><span>'+unit+'</span></label>';return g;}
+
+var NAMES={cc:'Clearance de creatinina',k:'Cloreto de potássio 19,1%',mg:'Sulfato de magnésio 10%',ca:'Gluconato de cálcio 10%',na:'Cloreto de sódio 20%',b:'Bicarbonato de sódio 8,4%'};
+var CALC={cc:calcCC,k:calcK,mg:calcMg,ca:calcCa,na:calcNa,b:calcB};
+
+function buildSpec(){var cc=st.el==='cc';document.getElementById('g_ac').hidden=cc;document.getElementById('r2').hidden=cc;document.getElementById('copy').textContent=cc?'Copiar resultado':'Copiar prescrição';var box=document.getElementById('spec');box.innerHTML='';SPEC[st.el]().forEach(function(n){box.appendChild(n);});syncSegs();}
+function syncSegs(){document.querySelectorAll('.seg').forEach(function(s){var k=s.getAttribute('data-key');s.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(st[k]===b.getAttribute('data-v')));});});
+  document.querySelectorAll('#tabs button').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-el')===st.el));});}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+  var o=CALC[st.el]();
+  document.getElementById('outTitle').textContent=NAMES[st.el];
+  document.getElementById('rx').textContent=o.rx.join('\n');
+  document.getElementById('facts').innerHTML=o.facts.map(function(f){return '<dt>'+esc(f[0])+'</dt><dd>'+esc(f[1])+'</dd>';}).join('');
+  document.getElementById('alerts').innerHTML=o.alerts.map(function(a){return '<li class="'+a[0]+'">'+esc(a[1])+'</li>';}).join('');
+  document.getElementById('mon').textContent=o.mon;
+  document.getElementById('src').textContent=o.src;
+  try{localStorage.setItem('eletro',JSON.stringify(st));}catch(e){}
+}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('button'); if(!t) return;
+  if(t.parentNode.id==='tabs'){st.el=t.getAttribute('data-el');st.dose='lo';buildSpec();render();return;}
+  var s=t.closest('.seg'); if(s){var k=s.getAttribute('data-key');st[k]=t.getAttribute('data-v');if(k==='ir')st.irAuto=false;
+    if(/Ind$|^pulso$|^naModo$/.test(k)) {if(k!=='naModo'&&k!=='pulso')st.dose='lo';buildSpec();} else syncSegs();
+    render();}
+});
+document.addEventListener('input',function(e){var t=e.target;
+  if(t.id==='kg'){var v=parseFloat(String(t.value).replace(',','.'));if(v>0){st.kg=v;render();}return;}
+  var k=t.getAttribute&&t.getAttribute('data-num'); if(k){var v2=parseFloat(String(t.value).replace(',','.'));st[k]=isNaN(v2)?'':v2;render();}
+});
+document.getElementById('copy').addEventListener('click',function(){
+  var txt=document.getElementById('rx').textContent,btn=this;
+  function ok(){btn.textContent='Copiado';setTimeout(function(){btn.textContent=st.el==='cc'?'Copiar resultado':'Copiar prescrição';},1500);}
+  try{navigator.clipboard.writeText(txt).then(ok,function(){sel();});}catch(e){sel();}
+  function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById('rx'));var s=window.getSelection();s.removeAllRanges();s.addRange(r);btn.textContent='Selecionado: copie';}
+});
+
+document.getElementById('kg').value=st.kg;
+buildSpec();render();
+window.__calc=CALC;window.__st=st;
+})();
+</script>
+<script src="app.js?v=96ca54800b"></script>
+</body></html>

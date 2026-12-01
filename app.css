@@ -1,0 +1,28 @@
+[hidden]:not([hidden=until-found i]){display:none!important}
+.app-nav{display:flex;gap:4px;align-items:center;padding:8px 12px;background:#0a6a70;font:600 14px system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:auto}
+.app-nav a,.app-nav button{color:#fff;text-decoration:none;padding:6px 10px;border-radius:6px;border:0;background:transparent;font:inherit;cursor:pointer;white-space:nowrap}
+.app-nav a[aria-current]{background:rgba(255,255,255,.22)}
+.app-nav button{margin-left:auto;opacity:.85}
+.app-modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.app-box{background:#fff;color:#14202a;max-width:520px;max-height:90vh;overflow:auto;border-radius:12px;padding:18px 20px;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app-box h2,.app-aviso h2{margin:0 0 8px;font-size:18px}
+.app-box ul,.app-aviso ul{padding-left:18px;margin:8px 0}
+.app-box p,.app-aviso p{margin:6px 0}
+.app-ok{margin-top:10px;font:600 15px system-ui,-apple-system,sans-serif;padding:10px 16px;border-radius:8px;border:0;background:#0a6a70;color:#fff;cursor:pointer;width:100%}
+body[data-page=home]{margin:0;background:#eef2f4;color:#14202a;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.app-home{max-width:640px;margin:0 auto;padding:16px}
+.app-home h1{font-size:24px;margin:8px 0 2px}
+.app-sub,.app-dica{color:#56656f;font-size:14px}
+.app-aviso{background:#fff3d1;color:#614300;border:1px solid #e8c766;border-radius:10px;padding:14px 16px;margin:16px 0}
+.app-cards{display:grid;gap:12px}
+.app-card{display:block;background:#fff;border:1px solid #d5dde2;border-left:6px solid #0a6a70;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}
+.app-card b{display:block;font-size:18px;color:#0a6a70}
+.app-card span{font-size:14px;color:#56656f}
+@media (prefers-color-scheme:dark){
+.app-nav{background:#0d4f54}
+.app-box{background:#162027;color:#e4ebee}
+body[data-page=home]{background:#0e1418;color:#e4ebee}
+.app-sub,.app-dica,.app-card span{color:#93a2ab}
+.app-aviso{background:#352a0e;color:#f2d27c;border-color:#6b5418}
+.app-card{background:#162027;border-color:#2a3741}
+.app-card b{color:#55b9bf}}
