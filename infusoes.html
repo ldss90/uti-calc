@@ -99,6 +99,15 @@ ul.lines .cc{display:block;font-weight:400;font-size:.75rem;color:var(--muted)}
 .cuid{font-size:.82rem;color:var(--muted);margin:0;padding-left:16px}
 .cuid li{margin:1px 0}
 .warn{background:var(--warn-bg);color:var(--warn-fg);border:1px solid var(--warn-line);border-radius:4px;padding:6px 8px;font-size:.8rem}
+.niv{display:grid;grid-template-columns:auto 1fr auto;font-size:.8rem;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.niv>div{display:contents}
+.niv span{padding:4px 8px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.niv .hd span{border-top:0;font-size:.68rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.niv span:first-child,.niv span:last-child{font-family:var(--f-mono);white-space:nowrap}
+.niv span:last-child{text-align:right}
+.niv .on span{background:var(--out-bg);color:var(--out-fg);font-weight:600}
+.niv .nt{grid-column:1/-1;background:var(--out-bg);color:var(--out-fg);border-top:0;padding-top:0;font-size:.75rem}
+.niv .ab{grid-column:1/-1;color:var(--muted);font-size:.75rem}
 .warn b{text-transform:uppercase;font-size:.68rem;letter-spacing:.08em;display:block}
 .hidden{display:none}
 footer{margin-top:32px;font-size:.8rem;color:var(--muted);max-width:80ch}
@@ -248,11 +257,12 @@ const D=[
   {lab:"Outra",livre:true,n:4,vol:250}],
  opts:[{lab:"dose digitada em base"},{lab:"dose digitada em sal"}],
  inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.1},
- niv:[[0.25,"0,25–0,5: SSC 2021 sugere associar vasopressina 0,03 UI/min; hidrocortisona se ≥ 0,25 por ≥ 4 h"],
-  [0.5,"0,5–1: dose alta (os estudos usam cortes de 0,5 a 1)"],
-  [1,"≥ 1: choque refratário na maioria das definições; mortalidade alta nas séries. Diretriz não fixa dose máxima"]],
+ niv:[[0.01,0.25,"usual",""],
+  [0.25,0.5,"associar vasopressina","SSC 2021: vasopressina 0,03 UI/min; hidrocortisona se ≥ 0,25 por ≥ 4 h"],
+  [0.5,1,"dose alta","os estudos usam cortes de 0,5 a 1"],
+  [1,0,"refratário","diretriz não fixa dose máxima; mortalidade alta nas séries"]],
  cui:["Acesso central preferencial; periférico em veia calibrosa por curto prazo, vigiando extravasamento.","Diluição de 10 amp (200 mcg/mL): somente acesso central; troca de bolsa sem interrupção (bomba em paralelo).","Isquemia digital/mesentérica e arritmias em doses altas."],
- alerta:"Ampola sempre de hemitartarato: 1 amp = 8 mg de sal = 4 mg de base. Há fabricante cujo rótulo traz só o sal. Diretrizes e estudos de dose (SSC) usam base; dose em sal dobra o número. A faixa e os níveis acima são sempre em base, qualquer que seja o seletor."},
+ alerta:"Ampola sempre de hemitartarato: 1 amp = 8 mg de sal = 4 mg de base. Há fabricante cujo rótulo traz só o sal. Diretrizes e estudos de dose (SSC) usam base; dose em sal dobra o número. A tabela de níveis é sempre em base, qualquer que seja o seletor."},
 {sec:"dva",cor:"vio",nome:"Vasopressina",apr:"20 UI/mL · amp 1 mL",
  uso:"<em>Choque séptico</em>: 2º vasopressor para poupar noradrenalina. Choque vasoplégico. Não é mais recomendada na PCR.",
  dil:{sol:"1 amp (20 UI)",solv:"SF 0,9% 99 mL",vol:100,conc:0.2,cu:"UI",tipo:"sug",extra:"0,2 UI/mL"},
@@ -496,7 +506,7 @@ function card(x,i){const w=W(),m=modeOf(i);const dl=m==="bol"&&x.bp?x.bp:dilOf(i
   dH=`<div class="seg ind" role="group" aria-label="Diluição">${x.dils.map((o,j)=>`<button type="button" data-d="${j}" data-i="${i}" aria-pressed="${k===j}">${o.lab}</button>`).join("")}</div>`;
   if(p.livre)lH=`<div class="in"><label for="n${i}">Ampolas</label><div><input id="n${i}" class="lv" data-f="n" type="number" step="any" min="0" value="${L.n??p.n}" data-i="${i}"><span class="u">amp</span></div></div><div class="in"><label for="v${i}">Volume final</label><div><input id="v${i}" class="lv" data-f="vol" type="number" step="any" min="0" value="${L.vol??p.vol}" data-i="${i}"><span class="u">mL</span></div></div>`}
   h+=`<div class="calc">${segM||oH||dH?`<div class="sel">${segM}${dH}${oH}</div>`:""}${lH}<div class="in"><label for="d${i}">Dose</label><div><input id="d${i}" type="number" step="any" min="0" value="${doseV[i]??f.def}" data-i="${i}"><span class="u">${f.u}</span></div></div>
-  <div class="out" id="o${i}"></div></div>`}
+  <div class="out" id="o${i}"></div></div>${x.niv?`<div class="niv" id="nv${i}"></div>`:""}`}
  if(m==="bol"){const k=bsel[i]||0,b=x.bol[k];h+=`<div class="calc"><div class="sel">${segM}
   ${x.bol.length>1?`<div class="seg ind" role="group" aria-label="Indicação">${x.bol.map((o,j)=>`<button type="button" data-b="${j}" data-i="${i}" aria-pressed="${k===j}">${o.t}</button>`).join("")}</div>`:`<label>${b.t}</label>`}</div><div class="in">
   <label for="d${i}">Dose</label><div><input id="d${i}" class="bd" type="number" step="any" min="0" value="${bdose[i+"_"+k]??lo(b)}" data-i="${i}"><span class="u">${b.u}</span></div></div>
@@ -526,12 +536,16 @@ function update(i){const x=D[i],w=W(),m=modeOf(i);
  if(m==="inf"&&x.dils){const f=x.inf,a=x.amp,z=dilsOf(i),o=document.getElementById("o"+i),q=a.sal/a.base;
   document.getElementById("dl"+i).innerHTML=dilsBox(i);
   const d=parseFloat(document.getElementById("d"+i).value),dB=(sel[i]||0)===1?d/q:d;
-  if(!(d>=0)||!w||!z.ok)o.innerHTML=`<div class="v">—</div><div class="r">${z.ok?"informe peso e dose":"confira ampolas e volume"}</div>`;
+  const nv=document.getElementById("nv"+i),ok=d>=0&&w&&z.ok,ml=v=>r(mlh(v,f.u,w,z.cb,"mcg"));
+  let t=`<div class="hd"><span>base mcg/kg/min</span><span>nível</span><span>${ok?"mL/h":"informe peso"}</span></div>`;
+  x.niv.forEach(([de,ate,nome,nota])=>{const on=ok&&dB>=de-1e-9&&(!ate||dB<ate-1e-9);
+   t+=`<div class="${on?"on":""}"><span>${on?"▸ ":""}${ate?r(de)+"–"+r(ate):"≥ "+r(de)}</span><span>${nome}</span><span>${ok?(ate?ml(de)+"–"+ml(ate):"≥ "+ml(de)):""}</span></div>`;
+   if(on&&nota)t+=`<span class="nt">${nota}</span>`});
+  if(ok&&dB<x.niv[0][0]*0.9999)t+=`<span class="ab">dose abaixo da faixa usual</span>`;
+  nv.innerHTML=t;
+  if(!ok)o.innerHTML=`<div class="v">—</div><div class="r">${z.ok?"informe peso e dose":"confira ampolas e volume"}</div>`;
   else{let s=`<div class="v">${r(mlh(dB,f.u,w,z.cb,"mcg"))} <small>mL/h</small></div>`;
    s+=`<div class="r">${r(dB,3)} ${f.u} de base = ${r(dB*q,3)} de sal</div><div class="r">${r(dB*w)} mcg/min de base</div>`;
-   s+=`<div class="r">faixa ${r(f.min)}–${r(f.max)} (base): ${r(mlh(f.min,f.u,w,z.cb,"mcg"))}–${r(mlh(f.max,f.u,w,z.cb,"mcg"))} mL/h</div>`;
-   let nv="";x.niv.forEach(([c,t])=>{if(dB>=c-1e-9)nv=t});if(dB<f.min*0.9999)nv="abaixo da faixa usual";
-   if(nv)s+=`<div class="r"><b>${nv}</b></div>`;
    o.innerHTML=s}}
  else if(m==="inf"){const f=x.inf,dl=dilOf(i),conc=dl.conc,d=parseFloat(document.getElementById("d"+i).value);
   const o=document.getElementById("o"+i);
