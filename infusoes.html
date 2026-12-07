@@ -148,7 +148,7 @@ const D=[
  dil:{sol:"Sem diluição (puro)",tipo:"inst"},
  bol:[{t:"Indução",d:[0.2,0.3],u:"mg/kg",c:2,cu:"mg"}],
  cui:["Dose única: suprime cortisol (inibe 11β-hidroxilase); não usar em infusão.","Mioclonias; dor na injeção.","Sem efeito analgésico: associar opioide."]},
-{sec:"iot",cor:"yel",nome:"Escetamina (cetamina S+)",apr:"50 mg/mL · amp 2 mL e 10 mL",
+{sec:"iot",cor:"yel",nome:"Escetamina (cetamina S+)",apr:"cloridrato de escetamina 57,67 mg = 50 mg de escetamina por mL · fr-amp 10 mL e amp 2 mL",amp:{ml:10,q:500,lab:"fr-amp 10 mL"},
  uso:"<em>Indução</em> em choque e asma grave (broncodilata, preserva drive). <em>Analgesia</em> poupadora de opioide, sedação adjuvante, <em>broncoespasmo refratário</em>, EME super-refratário.",
  dil:{sol:"1 amp 10 mL (500 mg)",solv:"SG 5% 490 mL",vol:500,conc:1,cu:"mg",tipo:"inst"},
  inf:{u:"mg/kg/h",min:0.05,max:1,def:0.1},
@@ -156,7 +156,7 @@ const D=[
  bol:[{t:"Indução",d:[0.5,1],u:"mg/kg",c:10,cu:"mg"},{t:"Analgesia",d:[0.05,0.15],u:"mg/kg",c:10,cu:"mg"}],
  cui:["Escetamina tem cerca de 2× a potência da cetamina racêmica: doses de literatura com racêmica devem ser reduzidas à metade.","Delirium/reações de emergência, sobretudo em idosos após desmame; hipersalivação; hipertensão e taquicardia.","Pode deprimir o miocárdio no choque com catecolaminas esgotadas."],
  alerta:"O texto institucional cita aumento de PIC. Revisões recentes não mostram aumento clinicamente relevante de PIC em paciente ventilado com PaCO₂ controlada; não é contraindicação absoluta na HIC."},
-{sec:"iot",cor:"red",nome:"Suxametônio (Quelicin)",apr:"100 mg ou 500 mg pó",
+{sec:"iot",cor:"red",nome:"Suxametônio (Quelicin)",apr:"100 mg ou 500 mg pó",amp:{ml:2,q:100,lab:"frasco 100 mg + 2 mL AD"},
  uso:"<em>Bloqueador despolarizante de início ultrarrápido</em> para sequência rápida de intubação. Infusão contínua só em situações específicas (bloqueio curto, procedimento).",
  dil:{sol:"100 mg + 2 mL AD (50 mg/mL) ou 500 mg + 10 mL AD",solv:"SF 0,9% 48 mL (100 mg) ou 240 mL (500 mg)",tipo:"inst",extra:"2 mg/mL (50 mL ou 250 mL)",conc:2,cu:"mg"},
  inf:{u:"mg/kg/min",min:0.04,max:0.07,def:0.04,faixa2:"Bula Quelicin: média 2,5–4,3 mg/min no adulto"},
@@ -164,25 +164,28 @@ const D=[
  bol:[{t:"SRI",d:[1,1.5],u:"mg/kg",c:20,cu:"mg",fr:100}],
  cui:["Contraindicado: hipercalemia, queimado/trauma/imobilização >24–72 h, doença neuromuscular, rabdomiólise, história de hipertermia maligna.","Infusão: monitorar com estimulador de nervo (TOF) pelo risco de bloqueio fase II; bolsa de 100 mg dura ~20–35 min, a de 500 mg ~2–3 h; diluída, usar em até 24 h.","Bradicardia (sobretudo 2ª dose), aumento transitório de PIO e PIC, fasciculações; duração prolongada na deficiência de pseudocolinesterase."]},
 /* ---------- SEDAÇÃO ---------- */
-{sec:"sed",cor:"ora",nome:"Midazolam",apr:"5 mg/mL · amp 3 mL e 10 mL",
+{sec:"sed",cor:"ora",nome:"Midazolam",apr:"cloridrato de midazolam 5,56 mg = 5 mg de midazolam por mL · amp 3 mL e 10 mL",amp:{ml:10,q:50,lab:"amp 10 mL"},
  uso:"<em>Sedação contínua</em> (preferir alvo leve, RASS −2 a 0), <em>indução</em>, <em>estado de mal epiléptico</em> (1ª linha em bolus; infusão no EME refratário), abstinência alcoólica.",
  dil:{sol:"150 mg (30 mL = 3 amp de 10 mL)",solv:"SF 0,9% 120 mL",vol:150,conc:1,cu:"mg",tipo:"inst"},
- inf:{u:"mg/kg/h",min:0.02,max:0.2,def:0.05,faixa2:"EME refratário: 0,05–2 mg/kg/h (NCS)"},
+ niv:[[0.02,0.2,"sedação","",1],[0.2,2,"só EME refratário","NCS 2012: midazolam no EME refratário 0,05–2 mg/kg/h"],[2,0,"acima da faixa do EME",""]],
+ inf:{u:"mg/kg/h",min:0.02,max:0.2,def:0.05},
  bp:{sol:"Sedação/indução: 4 mL (20 mg)",solv:"SF 0,9% 16 mL",vol:20,conc:1,cu:"mg",tipo:"sug",extra:"1 mg/mL · EME e IM: puro 5 mg/mL"},
  bol:[{t:"Sedação",d:[0.01,0.05],u:"mg/kg",c:1,cu:"mg"},{t:"Indução",d:[0.1,0.3],u:"mg/kg",c:1,cu:"mg"},{t:"EME (IV, puro)",d:0.2,u:"mg/kg",c:5,cu:"mg",max:10},{t:"EME sem acesso: IM (puro)",d:10,u:"mg",c:5,cu:"mg"}],
  cui:["Metabólito ativo (α-hidroxi) acumula na disfunção renal; efeito pode persistir por dias após infusão prolongada (texto institucional: ~36 h).","Hipotensor leve; associado a delirium (PADIS prefere propofol ou dexmedetomidina).","Despertar diário."]},
 {sec:"sed",cor:"yel",nome:"Propofol 1%",apr:"10 mg/mL · amp 20 mL",
  uso:"<em>Sedação contínua</em> de curta duração e despertar rápido; <em>indução</em>; reduz PIC e consumo cerebral de O₂ (útil na <em>HIC</em>); EME refratário.",
  dil:{sol:"5 amp (100 mL) — não diluir",solv:"Puro, acesso exclusivo",vol:100,conc:10000,cu:"mcg",tipo:"inst"},
+ niv:[[5,66.67,"bula UTI (0,3–4 mg/kg/h)","",1],[66.67,0,"> 4 mg/kg/h","acima do teto da bula na UTI; risco de síndrome de infusão do propofol"]],
  inf:{u:"mcg/kg/min",min:5,max:50,def:20},
  bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
  bol:[{t:"Indução",d:[1,2.5],u:"mg/kg",c:10,cu:"mg"}],
  cui:["Hipotensão e bradicardia, sobretudo em bolus e hipovolemia.","Emulsão lipídica: ~1,1 kcal/mL; dosar triglicerídeos; trocar frasco e equipo a cada 12 h.","Síndrome de infusão do propofol (acidose, rabdomiólise, arritmia, IRA): risco com >4 mg/kg/h (≈67 mcg/kg/min) por >48 h."],
  alerta:"O texto institucional cita aumento de PIC e PRIS após 72 h. O propofol reduz a PIC; o limiar descrito para PRIS é >4 mg/kg/h por mais de 48 h."},
-{sec:"sed",cor:"gry",nome:"Dexmedetomidina (Precedex)",apr:"100 mcg/mL · amp 2 mL (200 mcg) — conferir apresentação",
+{sec:"sed",cor:"gry",nome:"Dexmedetomidina (Precedex)",apr:"cloridrato de dexmedetomidina 118 mcg = 100 mcg de base por mL · amp/fr-amp 2 mL (200 mcg)",amp:{ml:2,q:200,lab:"amp 2 mL"},
  uso:"<em>Sedação leve/cooperativa</em>, <em>delirium agitado</em>, facilitar desmame de VM e VNI; sem depressão respiratória.",
  dil:{sol:"1 amp 2 mL (200 mcg)",solv:"SF 0,9% 48 mL",vol:50,conc:4,cu:"mcg",tipo:"inst"},
- inf:{u:"mcg/kg/h",min:0.2,max:0.7,def:0.4,faixa2:"Estudos usam até 1,4–1,5 mcg/kg/h"},
+ niv:[[0.2,0.7,"bula","",1],[0.7,1.4,"acima da bula","MIDEX/PRODEX (Jakob 2012) usaram até 1,4 mcg/kg/h",1],[1.4,0,"acima dos estudos",""]],
+ inf:{u:"mcg/kg/h",min:0.2,max:0.7,def:0.4},
  cui:["Hipotensão e bradicardia; evitar dose de ataque no instável.","Não serve como sedação profunda nem para BNM.","Não consta na lista de apresentações enviada."]},
 {sec:"sed",cor:"ora",nome:"Sedação conjugada (midazolam + fentanil)",apr:"Bolsa única",
  uso:"<em>Sedoanalgesia contínua</em> em VM quando se opta por bolsa única.",
@@ -195,7 +198,7 @@ const D=[
  bol:[{t:"Indução",d:[3,5],u:"mg/kg",c:25,cu:"mg"},{t:"Manutenção (inst.)",d:[25,100],u:"mg",c:25,cu:"mg"}],
  cui:["Hipotensão importante, imunossupressão, íleo, acúmulo (meia-vida prolongada).","Muito alcalino: necrose se extravasar."],
  alerta:"Institucional: só bolus, não usar em BIC. Diretrizes de EME (NCS 2012) descrevem ataque de 2–7 mg/kg seguido de infusão de 0,5–5 mg/kg/h. Seguir a regra local e discutir com a farmácia."},
-{sec:"sed",cor:"ora",nome:"Diazepam",apr:"5 mg/mL · amp 2 mL (10 mg)",
+{sec:"sed",cor:"ora",nome:"Diazepam",apr:"5 mg/mL · amp 2 mL (10 mg)",amp:{ml:2,q:10,lab:"amp 2 mL"},
  uso:"<em>Estado de mal epiléptico</em> (1ª linha em bolus), abstinência alcoólica.",
  dil:{sol:"4 mL (20 mg)",solv:"SF ou SG 246 mL",vol:250,conc:0.08,cu:"mg",tipo:"inst",extra:"0,08 mg/mL · institucional 0,5–1 mL/min"},
  inf:{u:"mg/h",min:2.4,max:4.8,def:2.4},
@@ -203,45 +206,45 @@ const D=[
  bol:[{t:"EME (IV)",d:[0.15,0.2],u:"mg/kg",c:5,cu:"mg",max:10}],
  cui:["Infusão: precipita e adsorve em PVC (usar equipo sem PVC); pouco usada hoje.","Metabólitos ativos de meia-vida longa; depressão respiratória."]},
 /* ---------- ANALGESIA ---------- */
-{sec:"ana",cor:"blu",nome:"Fentanil",apr:"50 mcg/mL · amp 2 mL e 10 mL",
+{sec:"ana",cor:"blu",nome:"Fentanil",apr:"citrato de fentanila 78,5 mcg = 50 mcg de fentanil por mL · amp 2, 5 e 10 mL",amp:{ml:10,q:500,lab:"amp 10 mL"},
  uso:"<em>Analgesia contínua</em> em VM (analgesia primeiro), <em>pré-IOT</em>, analgesia de procedimento. Preferido na instabilidade e na DRC.",
  dil:{sol:"50 mL (2.500 mcg = 5 amp de 10 mL)",solv:"SF 0,9% 50 mL",vol:100,conc:25,cu:"mcg",tipo:"inst"},
  inf:{u:"mcg/kg/h",min:0.7,max:10,def:1},
  bp:{sol:"Analgesia: 2 mL (100 mcg)",solv:"SF 0,9% 8 mL",vol:10,conc:10,cu:"mcg",tipo:"sug",extra:"10 mcg/mL · pré-IOT: puro 50 mcg/mL"},
  bol:[{t:"Analgesia (diluído)",d:[0.35,0.5],u:"mcg/kg",c:10,cu:"mcg"},{t:"Pré-IOT (puro)",d:[1,3],u:"mcg/kg",c:50,cu:"mcg"}],
  cui:["Não libera histamina; ~100× mais potente que morfina.","Lipofílico: acumula em infusão prolongada.","Íleo, tolerância e abstinência; rigidez torácica em bolus alto e rápido."]},
-{sec:"ana",cor:"blu",nome:"Morfina",apr:"10 mg/mL · amp 1 mL (e 0,2 mg/mL · 1 mL)",
+{sec:"ana",cor:"blu",nome:"Morfina",apr:"sulfato de morfina pentaidratado 10 mg/mL (dose no sal do rótulo) · amp 1 mL (e 0,2 mg/mL · 1 mL)",amp:{ml:1,q:10,lab:"amp 1 mL"},
  uso:"<em>Analgesia contínua ou intermitente</em>; dispneia em cuidados de fim de vida; EAP (uso hoje restrito).",
  dil:{sol:"10 amp (100 mg)",solv:"SF 0,9% 240 mL",vol:250,conc:0.4,cu:"mg",tipo:"inst"},
  inf:{u:"mg/h",min:2,max:20,def:2},
  bp:{sol:"1 amp 10 mg/mL (10 mg)",solv:"SF 0,9% 9 mL",vol:10,conc:1,cu:"mg",tipo:"sug"},
  bol:[{t:"Bolus",d:[2,4],u:"mg",c:1,cu:"mg"}],
  cui:["Libera histamina: prurido, hipotensão, broncoespasmo.","Metabólito ativo (M6G) acumula na disfunção renal.","Íleo paralítico."]},
-{sec:"ana",cor:"blu",nome:"Remifentanil",apr:"2 mg pó",
+{sec:"ana",cor:"blu",nome:"Remifentanil",apr:"cloridrato de remifentanila 2,194 mg = 2 mg de remifentanil por frasco (pó)",amp:{ml:2,q:2000,lab:"frasco 2 mg + 2 mL"},
  uso:"<em>Analgesia contínua</em> de titulação fina e despertar rápido (avaliação neurológica, desmame).",
  dil:{sol:"2 mg reconstituído em 2 mL AD/SF",solv:"SF ou SG 38 mL",vol:40,conc:50,cu:"mcg",tipo:"inst"},
  inf:{u:"mcg/kg/min",min:0.02,max:0.1,def:0.05,faixa2:"Bula (UTI): início 0,1–0,15 mcg/kg/min"},
  cui:["Metabolismo por esterases: sem acúmulo, mas hiperalgesia e dor de rebote ao desligar; planejar analgesia de transição.","Bradicardia, rigidez muscular em bolus.","Seringa de 40 mL dura ~5 h a 8 mL/h."]},
-{sec:"ana",cor:"blu",nome:"Sufentanil",apr:"50 mcg/mL · amp 1 e 2 mL — fora da lista padronizada do HRR",
+{sec:"ana",cor:"blu",nome:"Sufentanil",apr:"citrato de sufentanila 75 mcg = 50 mcg de sufentanil por mL · amp 1 e 5 mL — fora da lista padronizada do HRR",amp:{ml:5,q:250,lab:"amp 5 mL"},
  uso:"<em>Analgesia contínua</em> em VM (institucional: até 72 h).",
  dil:{sol:"5 mL (250 mcg)",solv:"SF 0,9% 45 mL",vol:50,conc:5,cu:"mcg",tipo:"sug"},
  inf:{u:"mcg/kg/h",min:0.2,max:2,def:0.3,faixa2:"Bula Sufenta (sedação prolongada em UTI): 0,2–2 mcg/kg/h"},
  cui:["Muito potente; acumula em infusão prolongada; suspender antes da extubação (despertar levou 3–8 h nos estudos da bula).","0,5–5 mcg/kg é dose anestésica em bolus, não de infusão."]},
-{sec:"ana",cor:"blu",nome:"Alfentanil",apr:"0,5 mg/mL · amp 5 mL — fora da lista padronizada do HRR",
+{sec:"ana",cor:"blu",nome:"Alfentanil",apr:"0,5 mg/mL · amp 5 mL — fora da lista padronizada do HRR",amp:{ml:5,q:2.5,lab:"amp 5 mL"},
  uso:"<em>Analgesia contínua</em> de curta ação.",
  dil:{sol:"20 mL (10 mg)",solv:"SF ou SG 230 mL",vol:250,conc:0.04,cu:"mg",tipo:"inst"},
  inf:{u:"mg/h",min:2,max:2,def:2},
  cui:["Ampola: 0,544 mg/mL de cloridrato = 0,5 mg/mL de alfentanil base; a conta de 0,04 mg/mL usa a base."]},
 /* ---------- BNM ---------- */
-{sec:"bnm",cor:"red",nome:"Rocurônio",apr:"10 mg/mL · amp 5 mL (50 mg)",
+{sec:"bnm",cor:"red",nome:"Rocurônio",apr:"10 mg/mL · amp 5 mL (50 mg)",amp:{ml:5,q:50,lab:"amp 5 mL"},
  uso:"<em>SRI</em> (alternativa ao suxametônio), <em>BNM contínuo</em> (SDRA grave, assincronia refratária, HIC, hipotermia com tremor).",
  dil:{sol:"2 amp (100 mg)",solv:"SF 0,9% 90 mL",vol:100,conc:1,cu:"mg",tipo:"inst"},
- opts:[{lab:"2 amp/100 mL"},{lab:"5 amp/250 mL",sol:"5 amp (250 mg)",solv:"SF 0,9% 225 mL",vol:250,conc:1,tipo:"sug"}],
+ dils:[{lab:"2 amp / 100 mL",n:2,solv:"SF 0,9% 90 mL",vol:100,tipo:"inst"},{lab:"5 amp / 250 mL",n:5,solv:"SF 0,9% 225 mL",vol:250,tipo:"sug"}],
  inf:{u:"mg/kg/h",min:0.3,max:0.6,def:0.3},
  pri:"bol",bp:{sol:"Puro, 10 mg/mL",tipo:"bula"},
  bol:[{t:"SRI",d:1.2,u:"mg/kg",c:10,cu:"mg"},{t:"IOT eletiva",d:0.6,u:"mg/kg",c:10,cu:"mg"}],
  cui:["Sempre com sedação profunda e analgesia; monitorar TOF.","Em 70 kg a 0,3 mg/kg/h: bolsa de 100 mg dura ~5 h, a de 250 mg ~12 h.","Acumula em disfunção hepática; sugamadex não padronizado no HRR."]},
-{sec:"bnm",cor:"red",nome:"Atracúrio",apr:"10 mg/mL · amp 2,5 mL e 5 mL",
+{sec:"bnm",cor:"red",nome:"Atracúrio",apr:"10 mg/mL · amp 2,5 mL e 5 mL",amp:{ml:5,q:50000,lab:"amp 5 mL"},
  uso:"<em>BNM contínuo</em>; preferido na disfunção renal ou hepática (eliminação de Hofmann).",
  dil:{sol:"25 mL (250 mg)",solv:"SF 0,9% 225 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
  inf:{u:"mcg/kg/min",min:5,max:10,def:5},
@@ -251,10 +254,9 @@ const D=[
 /* ---------- DVA ---------- */
 {sec:"dva",cor:"vio",nome:"Noradrenalina",apr:"hemitartarato 2 mg/mL (= 1 mg/mL de base) · amp 4 mL = 8 mg de sal = 4 mg de base",
  uso:"<em>Choque séptico</em> (vasopressor de 1ª linha, SSC 2021), choque distributivo e cardiogênico com hipotensão. Alvo inicial PAM ≥ 65 mmHg. Diluição concentrada para dose alta ou restrição de volume.",
- amp:{ml:4,sal:8,base:4},
+ amp:{ml:4,q:4000,f:2,lab:"amp 4 mL"},cu:"mcg",
  dils:[{lab:"2 amp / 100 mL",n:2,solv:"SG 5% 92 mL",vol:100,tipo:"inst"},
-  {lab:"10 amp / 200 mL",n:10,solv:"SG 5% 160 mL",vol:200,tipo:"inst"},
-  {lab:"Outra",livre:true,n:4,vol:250}],
+  {lab:"10 amp / 200 mL",n:10,solv:"SG 5% 160 mL",vol:200,tipo:"inst"}],
  opts:[{lab:"dose digitada em base"},{lab:"dose digitada em sal"}],
  inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.1},
  niv:[[0.01,0.25,"usual",""],
@@ -263,34 +265,38 @@ const D=[
   [1,0,"refratário","diretriz não fixa dose máxima; mortalidade alta nas séries"]],
  cui:["Acesso central preferencial; periférico em veia calibrosa por curto prazo, vigiando extravasamento.","Diluição de 10 amp (200 mcg/mL): somente acesso central; troca de bolsa sem interrupção (bomba em paralelo).","Isquemia digital/mesentérica e arritmias em doses altas."],
  alerta:"Ampola sempre de hemitartarato: 1 amp = 8 mg de sal = 4 mg de base. Há fabricante cujo rótulo traz só o sal. Diretrizes e estudos de dose (SSC) usam base; dose em sal dobra o número. A tabela de níveis é sempre em base, qualquer que seja o seletor."},
-{sec:"dva",cor:"vio",nome:"Vasopressina",apr:"20 UI/mL · amp 1 mL",
+{sec:"dva",cor:"vio",nome:"Vasopressina",apr:"20 UI/mL · amp 1 mL",amp:{ml:1,q:20,lab:"amp 1 mL"},
  uso:"<em>Choque séptico</em>: 2º vasopressor para poupar noradrenalina. Choque vasoplégico. Não é mais recomendada na PCR.",
  dil:{sol:"1 amp (20 UI)",solv:"SF 0,9% 99 mL",vol:100,conc:0.2,cu:"UI",tipo:"sug",extra:"0,2 UI/mL"},
+ niv:[[0.01,0.03,"usual (SSC: 0,03 fixa)","",1],[0.03,0.07,"acima da SSC","bula Vasostrict (EUA): teto 0,07 UI/min no choque séptico",1],[0.07,0,"acima do teto da bula","bula Vasostrict: até 0,1 UI/min só no choque pós-cardiotomia"]],
  inf:{u:"UI/min",min:0.01,max:0.04,def:0.03},
  cui:["Dose fixa usual 0,03 UI/min (não titular como a nora).","Isquemia digital, mesentérica e coronária; hiponatremia."]},
-{sec:"dva",cor:"vio",nome:"Adrenalina — infusão",apr:"1 mg/mL · amp 1 mL",
+{sec:"dva",cor:"vio",nome:"Adrenalina — infusão",apr:"hemitartarato de epinefrina 1,82 mg = 1 mg de epinefrina por mL · amp 1 mL",amp:{ml:1,q:1000,lab:"amp 1 mL"},
  uso:"<em>Choque</em> refratário ou com disfunção miocárdica, <em>anafilaxia</em> refratária, <em>bradicardia sintomática</em> refratária à atropina (AHA).",
  dil:{sol:"4 amp (4 mg)",solv:"SF 0,9% ou SG 5% 246 mL",vol:250,conc:16,cu:"mcg",tipo:"sug",extra:"16 mcg/mL"},
  inf:{u:"mcg/kg/min",min:0.01,max:0.5,def:0.05},
  esq:w=>[["Bradicardia: 2–10 mcg/min",r(2*60/16)+"–"+r(10*60/16)+" mL/h"],["Anafilaxia: 0,5 mg IM (vasto lateral)","0,5 mL puro"]],
  cui:["Taquiarritmias, hiperlactatemia (efeito β2), hiperglicemia.","Acesso central preferencial."]},
-{sec:"dva",cor:"vio",nome:"Dobutamina",apr:"12,5 mg/mL · amp 20 mL (250 mg)",
+{sec:"dva",cor:"vio",nome:"Dobutamina",apr:"cloridrato de dobutamina 14 mg = 12,5 mg de dobutamina por mL · amp 20 mL (250 mg de base)",amp:{ml:20,q:250000,lab:"amp 20 mL"},
  uso:"<em>Choque cardiogênico/baixo débito</em> com PA sustentada; disfunção miocárdica na sepse com hipoperfusão persistente.",
  dil:{sol:"1 amp (250 mg)",solv:"SF 0,9% 230 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
- inf:{u:"mcg/kg/min",min:2,max:20,def:5},
+ niv:[[2.5,10,"usual (bula)","",1],[10,20,"alta","bula: doses até 20 são frequentes"],[20,40,"muito alta","bula: raros relatos até 40",1],[40,0,"acima da bula",""]],
+ inf:{u:"mcg/kg/min",min:2.5,max:20,def:5},
  cui:["Vasodilatação (β2) pode piorar hipotensão: muitas vezes precisa de nora associada.","Taquicardia, arritmias, isquemia."]},
-{sec:"dva",cor:"vio",nome:"Dopamina",apr:"5 mg/mL · amp 10 mL (50 mg)",
+{sec:"dva",cor:"vio",nome:"Dopamina",apr:"cloridrato de dopamina 5 mg/mL (dose no sal, como na bula) · amp 10 mL (50 mg)",amp:{ml:10,q:50000,lab:"amp 10 mL"},
  uso:"<em>Bradicardia sintomática</em> refratária à atropina (alternativa ao marca-passo, AHA: 5–20 mcg/kg/min). No choque séptico, só em casos selecionados (mais arritmias que nora).",
  dil:{sol:"5 amp (250 mg)",solv:"SF 0,9% 200 mL",vol:250,conc:1000,cu:"mcg",tipo:"inst"},
+ niv:[[2,5,"dose baixa","bula: sem eficácia demonstrada na insuficiência renal"],[5,10,"usual (bula)","",1],[10,20,"alta",""],[20,50,"muito alta","bula: em alguns casos até 20–50",1],[50,0,"extrema","bula: só na insuficiência circulatória muito grave"]],
  inf:{u:"mcg/kg/min",min:2,max:20,def:5},
  cui:["Dose \"renal\" não protege o rim.","Taquiarritmias; necrose se extravasar."]},
 /* ---------- VASODILATADORES ---------- */
-{sec:"vdl",cor:"vst",nome:"Nitroprussiato (Nipride)",apr:"25 mg/mL · amp 2 mL (50 mg)",
+{sec:"vdl",cor:"vst",nome:"Nitroprussiato (Nipride)",apr:"25 mg/mL · amp 2 mL (50 mg)",amp:{ml:2,q:50000,lab:"amp 2 mL"},
  uso:"<em>Emergência hipertensiva</em> (dissecção de aorta após β-bloqueio, EAP hipertensivo, IC com pós-carga alta). Vasodilatador arterial e venoso, início em segundos.",
  dil:{sol:"1 amp (50 mg)",solv:"SG 5% 248 mL",vol:250,conc:200,cu:"mcg",tipo:"inst"},
+ niv:[[0.3,2,"usual",""],[2,10,"≥ 2: cianeto","bula: acima de 2 gera cianeto em quantidade importante; vigiar acidose e lactato"],[10,0,"teto da bula","se a PA não cede em 10 min na dose máxima, suspender"]],
  inf:{u:"mcg/kg/min",min:0.3,max:10,def:0.3},
  cui:["Fotoproteger bolsa e equipo; PA invasiva.","Toxicidade por cianeto/tiocianato: doses >2 mcg/kg/min, uso prolongado, IR/IH. Dose de 10 mcg/kg/min só por até 10 min.","Aumenta PIC e pode causar roubo coronariano: evitar em HIC/AVC e SCA."]},
-{sec:"vdl",cor:"vst",nome:"Nitroglicerina (Tridil)",apr:"5 mg/mL · amp 5 mL (25 mg)",
+{sec:"vdl",cor:"vst",nome:"Nitroglicerina (Tridil)",apr:"5 mg/mL · amp 5 mL (25 mg)",amp:{ml:5,q:25000,lab:"amp 5 mL"},
  uso:"<em>SCA</em> com dor persistente, HAS ou congestão; <em>EAP</em>; emergência hipertensiva com isquemia. Predomínio venodilatador.",
  dil:{sol:"2 amp (10 mL = 50 mg)",solv:"SF 0,9% 90 mL",vol:100,conc:500,cu:"mcg",tipo:"inst"},
  inf:{u:"mcg/min",min:5,max:200,def:10},
@@ -361,13 +367,13 @@ const D=[
    return[["AVC: total 0,9 mg/kg (máx 90 mg)",r(t)+" mg = "+r(t)+" mL"],["AVC: 10% em bolus em 1 min",r(bo)+" mL"],["AVC: restante em 60 min",r(re)+" mL a "+r(re)+" mL/h"],["TEP: 10 mg bolus + 90 mg em 2 h","45 mL/h"],["IAM: 15 mg bolus","15 mL"],["IAM: 0,75 mg/kg em 30 min (máx 50)",r(i2)+" mL a "+r(i2*2)+" mL/h"],["IAM: 0,5 mg/kg em 60 min (máx 35)",r(i3)+" mL a "+r(i3)+" mL/h"]]},
  cui:["AVC: PA < 185/110 antes e < 180/105 por 24 h; sem antitrombótico por 24 h; TC de controle em 24 h.","Checar contraindicações (sangramento ativo, AVC/TCE/cirurgia recentes, plaquetas < 100 mil, INR > 1,7).","AVC acima de 90 mg exige 2 frascos."]},
 /* ---------- BRONCOESPASMO ---------- */
-{sec:"bro",cor:"gry",nome:"Salbutamol EV",apr:"0,5 mg/mL · amp 1 mL",
+{sec:"bro",cor:"gry",nome:"Salbutamol EV",apr:"sulfato de salbutamol 0,6 mg = 0,5 mg de salbutamol por mL · amp 1 mL",amp:{ml:1,q:500,lab:"amp 1 mL"},
  uso:"<em>Broncoespasmo grave</em> refratário à via inalatória.",
  dil:{sol:"10 amp (10 mL = 5 mg)",solv:"SF 0,9% 40 mL",vol:50,conc:100,cu:"mcg",tipo:"inst"},
  inf:{u:"mcg/min",min:3,max:20,def:5},
  esq:()=>[["Ataque 200 mcg em 10 min (2 mL)","12 mL/h por 10 min"]],
  cui:["Via EV não supera a inalatória (GINA); reservar para falha desta.","Hipocalemia, hiperlactatemia, taquiarritmia."]},
-{sec:"bro",cor:"gry",nome:"Terbutalina EV",apr:"0,5 mg/mL · amp 1 mL (0,5 mg)",
+{sec:"bro",cor:"gry",nome:"Terbutalina EV",apr:"0,5 mg/mL · amp 1 mL (0,5 mg)",amp:{ml:1,q:500,lab:"amp 1 mL"},
  uso:"<em>Broncoespasmo grave</em> refratário (alternativa ao salbutamol EV).",
  dil:{sol:"10 amp de 0,5 mg (10 mL = 5 mg)",solv:"SG 5% 1.000 mL, retirando 10 mL antes",vol:1000,conc:5,cu:"mcg",tipo:"inst",extra:"5 mcg/mL · trocar a cada 12 h"},
  inf:{u:"mcg/min",min:5,max:7.5,def:5},
@@ -383,7 +389,7 @@ const D=[
  dil:{sol:"NaCl 20% 22 mL (4,4 g)",solv:"AD 1.000 mL",vol:1022,tipo:"inst",extra:"≈ 0,43% · ~74 mEq/L"},
  esq:()=>[["Em 24 h","42,6 mL/h"]],
  cui:["Hipernatremia: corrigir no máximo 10–12 mEq/L em 24 h."]},
-{sec:"out",cor:"gry",nome:"Octreotida",apr:"0,1 mg/mL (100 mcg) · amp 1 mL",
+{sec:"out",cor:"gry",nome:"Octreotida",apr:"acetato de octreotida 0,112 mg = 0,1 mg (100 mcg) de octreotida por mL · amp 1 mL",amp:{ml:1,q:100,lab:"amp 1 mL"},
  uso:"<em>HDA varicosa</em> (com antibiótico e EDA em até 12 h) por 2–5 dias; hipoglicemia por sulfonilureia.",
  dil:{sol:"5 amp (500 mcg)",solv:"SF 0,9% 95 mL",vol:100,conc:5,cu:"mcg",tipo:"sug"},
  inf:{u:"mcg/h",min:25,max:50,def:50},
@@ -419,7 +425,7 @@ const D=[
  bol:[{t:"Bolus a cada 3–5 min",d:[5,10],u:"mg",c:5,cu:"mg"}],
  esq:()=>[["Dose acumulada usual","até 50 mg"]],
  cui:["Ação indireta: taquifilaxia com doses repetidas e pouco efeito com catecolaminas esgotadas.","Taquicardia e hipertensão."]},
-{sec:"dva",cor:"vio",nome:"Etilefrina (Efortil)",apr:"10 mg/mL · amp 1 mL",
+{sec:"dva",cor:"vio",nome:"Etilefrina (Efortil)",apr:"10 mg/mL · amp 1 mL",amp:{ml:1,q:10,lab:"amp 1 mL"},
  uso:"<em>Hipotensão</em> e colapso circulatório (bula). Uso de ponte; na UTI prefere-se noradrenalina.",
  dil:{sol:"10 amp (100 mg)",solv:"SF 0,9% 240 mL",vol:250,conc:0.4,cu:"mg",tipo:"sug"},
  inf:{u:"mg/min",min:0.2,max:0.6,def:0.4,faixa2:"Bula: adulto 0,4 mg/min (0,2–0,6)"},
@@ -427,7 +433,7 @@ const D=[
  bol:[{t:"IV lenta (colapso)",d:5,u:"mg",c:10,cu:"mg"},{t:"IM ou SC",d:10,u:"mg",c:10,cu:"mg"}],
  esq:()=>[["Máximo diário (bula)","50 mg"]],
  cui:["Na velocidade da bula (0,4 mg/min), o teto de 50 mg/dia é atingido em ~2 h.","Taquicardia, arritmias, angina; evitar em cardiopatia isquêmica, hipertireoidismo e glaucoma de ângulo fechado."]},
-{sec:"acls",cor:"gry",nome:"Lidocaína 2% sem vasoconstritor",apr:"20 mg/mL · frasco-amp 20 mL",
+{sec:"acls",cor:"gry",nome:"Lidocaína 2% sem vasoconstritor",apr:"20 mg/mL · frasco-amp 20 mL",amp:{ml:20,q:400,lab:"frasco 20 mL"},
  uso:"<em>FV/TV sem pulso</em> refratária: alternativa à amiodarona (AHA). TV monomórfica estável. Prevenção de recorrência após RCE.",
  dil:{sol:"50 mL (1 g)",solv:"SG 5% 200 mL",vol:250,conc:4,cu:"mg",tipo:"sug"},
  inf:{u:"mg/min",min:1,max:4,def:1},
@@ -435,7 +441,7 @@ const D=[
  bol:[{t:"1ª dose",d:[1,1.5],u:"mg/kg",c:20,cu:"mg"},{t:"Seguintes (5–10 min)",d:[0.5,0.75],u:"mg/kg",c:20,cu:"mg"}],
  esq:w=>[["Dose total máxima 3 mg/kg",r(3*w,0)+" mg = "+r(3*w/20)+" mL"]],
  cui:["Frasco de 20 mL pode conter conservante (multidose): conferir no rótulo se é liberado para uso EV.","Toxicidade: parestesia perioral, confusão, convulsão, bradicardia. Reduzir infusão na IC, hepatopatia e idoso."]},
-{sec:"acls",cor:"gry",nome:"Sulfato de magnésio 10%",apr:"100 mg/mL · amp 10 mL (1 g = 8,1 mEq)",
+{sec:"acls",cor:"gry",nome:"Sulfato de magnésio 10%",apr:"100 mg/mL · amp 10 mL (1 g = 8,1 mEq)",amp:{ml:10,q:1000,lab:"amp 10 mL"},
  uso:"<em>Torsades de pointes</em> (com ou sem pulso), <em>asma grave</em> refratária, <em>eclâmpsia</em> e pré-eclâmpsia grave, hipomagnesemia.",
  dil:{sol:"Manutenção: 10 amp (10 g)",solv:"SF 0,9% ou SG 5% 400 mL",vol:500,conc:20,cu:"mg",tipo:"sug"},
  inf:{u:"g/h",min:1,max:2,def:1},
@@ -476,15 +482,25 @@ function perHour(d,u,w){switch(u){
 function mlh(d,u,w,conc,cu){let[a,au]=perHour(d,u,w);if(au==="mcg"&&cu==="mg")a/=1000;if(au==="mg"&&cu==="mcg")a*=1000;return a/conc}
 const needsW=u=>u.includes("/kg");
 function dilOf(i){const x=D[i];return x.opts?Object.assign({},x.dil,x.opts[sel[i]||0]):x.dil}
-function dilsOf(i){const x=D[i],a=x.amp,k=dsel[i]||0,p=x.dils[k],L=lv[i]||{};
- const n=p.livre?parseFloat(String(L.n??p.n).replace(",",".")):p.n,vol=p.livre?parseFloat(String(L.vol??p.vol).replace(",",".")):p.vol;
- const ok=n>0&&vol>0&&vol>=n*a.ml,cb=ok?n*a.base*1000/vol:0;
- return{k,p,n,vol,ok,cb,cs:cb*a.sal/a.base,tipo:p.livre?"sug":p.tipo,
-  sol:n>0?`${r(n)} amp (${r(n*a.ml)} mL) = ${r(n*a.sal)} mg de sal = ${r(n*a.base)} mg de base`:"—",
-  solv:p.livre?(ok?`SG 5% ${r(vol-n*a.ml)} mL`:"volume final menor que o das ampolas"):p.solv}}
-function dilsBox(i){const z=dilsOf(i);return`<dt>Soluto</dt><dd>${z.sol}</dd><dt>Solvente</dt><dd>${z.solv}</dd><dt>Volume</dt><dd>${z.ok?r(z.vol,0)+" mL":"—"}</dd>
-  <dt>Conc.</dt><dd>${z.ok?`${r(z.cb,3)} mcg/mL de base · ${r(z.cs,3)} mcg/mL de sal`:"—"}</dd>
-  <dt>Origem</dt><dd><span class="tag ${z.tipo==="sug"?"t-sug":"t-inst"}">${z.tipo==="inst"?"Padrão":"Livre"}</span></dd>`}
+const TIPO={inst:"Padrão",bula:"Bula",sug:"Sugestão",livre:"Livre"};
+function presets(x){const P=(x.dils||[Object.assign({lab:TIPO[x.dil.tipo]},x.dil)]).slice();if(x.amp)P.push({lab:"Outra",livre:true});return P}
+const fmtQ=(v,cu)=>cu==="mcg"&&v>=1000?r(v/1000)+" mg":r(v)+" "+cu;
+const solvName=t=>{const m=/^(.*?)\s+[\d.]+(,\d+)?\s*mL/.exec(t||"");return m?m[1]:"diluente"};
+function dilsOf(i){const x=D[i],a=x.amp,P=presets(x),k=Math.min(dsel[i]||0,P.length-1),p=P[k],d0=x.dil||x.dils[0],cu=x.cu||d0.cu,L=lv[i]||{};
+ const pad=P[0],n0=a&&pad.conc&&pad.vol?pad.conc*pad.vol/a.q:(pad.n||1);
+ const num=v=>parseFloat(String(v).replace(",","."));
+ let n=p.n,vol=p.vol,conc=p.conc;
+ if(p.livre){n=num(L.n??+n0.toFixed(3));vol=num(L.vol??(pad.vol||50))}
+ if(a&&(p.livre||p.n))conc=n>0&&vol>=n*a.ml?n*a.q/vol:0;
+ const ok=conc>0;
+ let sol=p.sol,solv=p.solv;
+ if(a&&(p.livre||p.n)){const tot=n*a.q;sol=n>0?`${r(n)} × ${a.lab} (${r(n*a.ml)} mL) = ${a.f?fmtQ(tot*a.f,cu)+" de sal = "+fmtQ(tot,cu)+" de base":fmtQ(tot,cu)}`:"—";
+  if(p.livre)solv=ok?`${solvName((x.dil||x.dils[0]).solv)} ${r(vol-n*a.ml)} mL`:"volume final menor que o das ampolas"}
+ const cTxt=!ok?"—":a&&a.f?`${r(conc,3)} ${cu}/mL de base · ${r(conc*a.f,3)} ${cu}/mL de sal`:(p.extra&&!p.livre?p.extra:cu==="mcg"&&conc>=1000?`${r(conc/1000,3)} mg/mL`:`${r(conc,3)} ${cu}/mL`);
+ return{P,k,p,n,vol,ok,conc,cu,sol,solv,cTxt,tipo:p.livre?"livre":p.tipo}}
+function dilsBox(i){const z=dilsOf(i);return`<dt>Soluto</dt><dd>${z.sol}</dd>${z.solv?`<dt>Solvente</dt><dd>${z.solv}</dd>`:""}${z.vol?`<dt>Volume</dt><dd>${z.ok||!z.p.livre?r(z.vol,0)+" mL":"—"}</dd>`:""}
+  <dt>Conc.</dt><dd>${z.cTxt}</dd>
+  <dt>Origem</dt><dd><span class="tag ${z.tipo==="inst"||z.tipo==="bula"?"t-inst":"t-sug"}">${TIPO[z.tipo]}</span></dd>`}
 function modeOf(i){const x=D[i];if(!x.inf)return x.bol?"bol":"";if(!x.bol)return"inf";return modo[i]||(x.pri==="bol"?"bol":"inf")}
 const lo=b=>Array.isArray(b.d)?b.d[0]:b.d;
 
@@ -502,16 +518,16 @@ function card(x,i){const w=W(),m=modeOf(i);const dl=m==="bol"&&x.bp?x.bp:dilOf(i
  <div class="lab c-${x.cor}"><b>${x.nome}</b><small>${x.apr}</small></div><div class="body">
  <div class="uso">${x.uso}</div>`;
  const segM=x.inf&&x.bol?`<div class="seg" role="group" aria-label="Modo">${[["bol","Bolus"],["inf","Infusão"]].map(([k,n])=>`<button type="button" data-m="${k}" data-i="${i}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`:"";
- if(m==="inf"){const f=x.inf,oH=x.opts?`<div class="seg ind" role="group" aria-label="Opção">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" data-i="${i}" aria-pressed="${(sel[i]||0)===k}">${o.lab}</button>`).join("")}</div>`:"";let dH="",lH="";if(x.dils){const k=dsel[i]||0,p=x.dils[k],L=lv[i]||{};
-  dH=`<div class="seg ind" role="group" aria-label="Diluição">${x.dils.map((o,j)=>`<button type="button" data-d="${j}" data-i="${i}" aria-pressed="${k===j}">${o.lab}</button>`).join("")}</div>`;
-  if(p.livre)lH=`<div class="in"><label for="n${i}">Ampolas</label><div><input id="n${i}" class="lv" data-f="n" type="number" step="any" min="0" value="${L.n??p.n}" data-i="${i}"><span class="u">amp</span></div></div><div class="in"><label for="v${i}">Volume final</label><div><input id="v${i}" class="lv" data-f="vol" type="number" step="any" min="0" value="${L.vol??p.vol}" data-i="${i}"><span class="u">mL</span></div></div>`}
+ if(m==="inf"){const f=x.inf,oH=x.opts?`<div class="seg ind" role="group" aria-label="Opção">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" data-i="${i}" aria-pressed="${(sel[i]||0)===k}">${o.lab}</button>`).join("")}</div>`:"";let dH="",lH="";{const z=dilsOf(i);
+  if(z.P.length>1)dH=`<div class="seg ind" role="group" aria-label="Preparo">${z.P.map((o,j)=>`<button type="button" data-d="${j}" data-i="${i}" aria-pressed="${z.k===j}">${o.lab}</button>`).join("")}</div>`;
+  if(z.p.livre)lH=`<div class="in"><label for="n${i}">Qtde · ${x.amp.lab}</label><div><input id="n${i}" class="lv" data-f="n" type="number" step="any" min="0" value="${r(z.n,3).replace(/\./g,"").replace(",",".")}" data-i="${i}"><span class="u">un</span></div></div><div class="in"><label for="v${i}">Volume final</label><div><input id="v${i}" class="lv" data-f="vol" type="number" step="any" min="0" value="${z.vol}" data-i="${i}"><span class="u">mL</span></div></div>`}
   h+=`<div class="calc">${segM||oH||dH?`<div class="sel">${segM}${dH}${oH}</div>`:""}${lH}<div class="in"><label for="d${i}">Dose</label><div><input id="d${i}" type="number" step="any" min="0" value="${doseV[i]??f.def}" data-i="${i}"><span class="u">${f.u}</span></div></div>
-  <div class="out" id="o${i}"></div></div>${x.niv?`<div class="niv" id="nv${i}"></div>`:""}`}
+  <div class="out" id="o${i}"></div></div><div class="niv" id="nv${i}"></div>`}
  if(m==="bol"){const k=bsel[i]||0,b=x.bol[k];h+=`<div class="calc"><div class="sel">${segM}
   ${x.bol.length>1?`<div class="seg ind" role="group" aria-label="Indicação">${x.bol.map((o,j)=>`<button type="button" data-b="${j}" data-i="${i}" aria-pressed="${k===j}">${o.t}</button>`).join("")}</div>`:`<label>${b.t}</label>`}</div><div class="in">
   <label for="d${i}">Dose</label><div><input id="d${i}" class="bd" type="number" step="any" min="0" value="${bdose[i+"_"+k]??lo(b)}" data-i="${i}"><span class="u">${b.u}</span></div></div>
   <div class="out" id="o${i}"></div></div>`}
- if(x.dils)h+=`<dl class="dil" id="dl${i}">${dilsBox(i)}</dl>`;else h+=`<dl class="dil"><dt>Soluto</dt><dd>${dl.sol}</dd>${dl.solv?`<dt>Solvente</dt><dd>${dl.solv}</dd>`:""}${dl.vol?`<dt>Volume</dt><dd>${r(dl.vol,0)} mL</dd>`:""}
+ if(m==="inf")h+=`<dl class="dil" id="dl${i}">${dilsBox(i)}</dl>`;else h+=`<dl class="dil"><dt>Soluto</dt><dd>${dl.sol}</dd>${dl.solv?`<dt>Solvente</dt><dd>${dl.solv}</dd>`:""}${dl.vol?`<dt>Volume</dt><dd>${r(dl.vol,0)} mL</dd>`:""}
   ${dl.conc&&!dl.extra?`<dt>Conc.</dt><dd>${r(dl.conc,3)} ${dl.cu}/mL</dd>`:""}${dl.extra?`<dt>Conc.</dt><dd>${dl.extra}</dd>`:""}
   <dt>Origem</dt><dd><span class="tag ${dl.tipo==="sug"?"t-sug":"t-inst"}">${dl.tipo==="inst"?"Padrão":dl.tipo==="bula"?"Bula":"Sugestão"}</span></dd></dl>`;
  if((x.bol&&m==="inf")||x.esq)h+=`<div><p class="k">Bolus e esquemas</p><ul class="lines" id="b${i}"></ul></div>`;
@@ -533,29 +549,22 @@ function bolOut(x,i,w){const k=bsel[i]||0,b=x.bol[k],per=b.u.includes("/kg"),uni
  o.innerHTML=s}
 function update(i){const x=D[i],w=W(),m=modeOf(i);
  if(m==="bol")bolOut(x,i,w);
- if(m==="inf"&&x.dils){const f=x.inf,a=x.amp,z=dilsOf(i),o=document.getElementById("o"+i),q=a.sal/a.base;
+ if(m==="inf"){const f=x.inf,a=x.amp,z=dilsOf(i),o=document.getElementById("o"+i),q=a&&a.f||1,salIn=a&&a.f&&(sel[i]||0)===1;
   document.getElementById("dl"+i).innerHTML=dilsBox(i);
-  const d=parseFloat(document.getElementById("d"+i).value),dB=(sel[i]||0)===1?d/q:d;
-  const nv=document.getElementById("nv"+i),ok=d>=0&&w&&z.ok,ml=v=>r(mlh(v,f.u,w,z.cb,"mcg"));
-  let t=`<div class="hd"><span>base mcg/kg/min</span><span>nível</span><span>${ok?"mL/h":"informe peso"}</span></div>`;
-  x.niv.forEach(([de,ate,nome,nota])=>{const on=ok&&dB>=de-1e-9&&(!ate||dB<ate-1e-9);
-   t+=`<div class="${on?"on":""}"><span>${on?"▸ ":""}${ate?r(de)+"–"+r(ate):"≥ "+r(de)}</span><span>${nome}</span><span>${ok?(ate?ml(de)+"–"+ml(ate):"≥ "+ml(de)):""}</span></div>`;
+  const d=parseFloat(document.getElementById("d"+i).value),dB=salIn?d/q:d,pw=needsW(f.u),ok=d>=0&&(!pw||w)&&z.ok;
+  const ml=v=>r(mlh(v,f.u,w,z.conc,z.cu)),rows=x.niv||[[f.min,f.max,"faixa usual","",1]];
+  let t=`<div class="hd"><span>${a&&a.f?"base ":""}${f.u}</span><span>nível</span><span>${ok?"mL/h":z.ok?"informe "+(pw?"peso":"dose"):"—"}</span></div>`,hit=false;
+  rows.forEach(([de,ate,nome,nota,inc],j)=>{const gt=j&&rows[j-1][4]?"> ":"≥ ";const on=!hit&&ok&&dB>=de-1e-9&&(!ate||dB<ate-1e-9||(inc&&dB<=ate+1e-9));hit=hit||on;
+   t+=`<div class="${on?"on":""}"><span>${on?"▸ ":""}${ate?(de===ate?r(de):r(de)+"–"+r(ate)):gt+r(de)}</span><span>${nome}</span><span>${ok?(ate?(de===ate?ml(de):ml(de)+"–"+ml(ate)):gt+ml(de)):""}</span></div>`;
    if(on&&nota)t+=`<span class="nt">${nota}</span>`});
-  if(ok&&dB<x.niv[0][0]*0.9999)t+=`<span class="ab">dose abaixo da faixa usual</span>`;
-  nv.innerHTML=t;
-  if(!ok)o.innerHTML=`<div class="v">—</div><div class="r">${z.ok?"informe peso e dose":"confira ampolas e volume"}</div>`;
-  else{let s=`<div class="v">${r(mlh(dB,f.u,w,z.cb,"mcg"))} <small>mL/h</small></div>`;
-   s+=`<div class="r">${r(dB,3)} ${f.u} de base = ${r(dB*q,3)} de sal</div><div class="r">${r(dB*w)} mcg/min de base</div>`;
-   o.innerHTML=s}}
- else if(m==="inf"){const f=x.inf,dl=dilOf(i),conc=dl.conc,d=parseFloat(document.getElementById("d"+i).value);
-  const o=document.getElementById("o"+i);
-  if(!(d>=0)||(needsW(f.u)&&!w)){o.innerHTML=`<div class="v">—</div><div class="r">informe ${needsW(f.u)?"peso e ":""}dose</div>`;}
-  else{const v=mlh(d,f.u,w,conc,dl.cu);let s=`<div class="v">${r(v)} <small>mL/h</small></div>`;
-   s+=`<div class="r">faixa ${r(f.min)}${f.max!==f.min?"–"+r(f.max):""}: ${r(mlh(f.min,f.u,w,conc,dl.cu))}${f.max!==f.min?"–"+r(mlh(f.max,f.u,w,conc,dl.cu)):""} mL/h</div>`;
-   if(f.faixa2)s+=`<div class="r">${f.faixa2}</div>`;
-   if(x.opts)s+=`<div class="r">conc. ${r(conc,3)} ${dl.cu}/mL</div>`;
+  if(ok&&!hit)t+=`<span class="ab">dose ${dB<rows[0][0]?"abaixo":"acima"} da faixa</span>`;
+  if(f.faixa2)t+=`<span class="ab">${f.faixa2}</span>`;
+  document.getElementById("nv"+i).innerHTML=t;
+  if(!ok){o.innerHTML=`<div class="v">—</div><div class="r">${z.ok?"informe "+(pw?"peso e ":"")+"dose":"confira quantidade e volume"}</div>`}
+  else{const v=mlh(dB,f.u,w,z.conc,z.cu);let s=`<div class="v">${r(v)} <small>mL/h</small></div>`;
+   if(a&&a.f)s+=`<div class="r">${r(dB,3)} ${f.u} de base = ${r(dB*q,3)} de sal</div>`;
+   if(pw){const[ph,pu]=perHour(dB,f.u,w),mn=f.u.endsWith("/min");s+=`<div class="r">= ${r(mn?ph/60:ph)} ${pu}/${mn?"min":"h"}${a&&a.f?" de base":""}</div>`}
    if(f.co)s+=`<div class="co">${f.co.nome}: ${r(v*f.co.conc/w)} ${f.co.u}</div>`;
-   if(d>f.max*1.0001||d<f.min*0.9999)s+=`<div class="r">fora da faixa usual</div>`;
    o.innerHTML=s}}
  const ul=document.getElementById("b"+i);if(ul){let h="";
   if(x.bol&&m==="inf")h+=x.bol.map(b=>w||!b.u.includes("/kg")?bolLine(b,w):`<li><span>${b.t}</span><span>informe o peso</span></li>`).join("");
@@ -592,6 +601,7 @@ $("#foot").innerHTML=`<p><b>Fontes consultadas.</b> Doses de referência; a deci
 <li><a href="https://doi.org/10.1161/STR.0000000000000211">AHA/ASA 2019 — AVC isquêmico agudo</a></li>
 <li><a href="https://doi.org/10.1093/eurheartj/ehz405">ESC 2019 — embolia pulmonar</a></li>
 <li><a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf">InCor — alerta de farmacovigilância: norepinefrina sal × base</a> · <a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-003-V00.pdf">alerta 3: rótulo só com o sal</a> · <a href="https://www.bulas.med.br/p/substancias/substancia/bula/1400605/Noradrem.html">Bula Noradrem (hemitartarato 2 mg/mL)</a></li>
+<li>Bulas (sal × base e faixas): <a href="https://www.Fresenius-Kabi.com/br/documents/2.BulaPS_citratodefentanila.pdf">citrato de fentanila</a> · <a href="https://www.saudedireta.com.br/catinc/drugs/bulas/sufenta.pdf">Sufenta</a> · <a href="https://bula.com.br/original/ultiva">Ultiva</a> · <a href="https://www.Fresenius-Kabi.com/br/documents/1.cloridrato_de_midazolam_PA.pdf">cloridrato de midazolam</a> · <a href="https://cristalia.com.br/produto/112/bula-profissional">Ketamin</a> · <a href="https://www.pfizer.com.br/files/Precedex_Profissional_de_Saude_20.pdf">Precedex</a> · <a href="https://bula.com.br/original/dimorf-injetavel-1-mgml-e-10-mgml">Dimorf</a> · <a href="https://blau.com/media/leaflet/cd27324c-322a-48bd-a903-466a876b13d8-61d502f7-fc82-4111-b52e-2fc1805ccbbe/Efrina_OJuCEeF.pdf">Efrinalin</a> · <a href="https://drconsulta.com/conteudo/dobu-bula/">dobutamina</a> · <a href="https://drconsulta.com/conteudo/cloridrato-de-dopamina-uniao-quimica-bula/">dopamina</a> · <a href="https://br.gsk.com/media/6243/aerolin-iv.pdf">Aerolin injetável</a> · <a href="https://bula.com.br/original/sandostatin">Sandostatin</a> · <a href="https://app.fagg-afmps.be/pharma-status/api/files/62bc75921e5c015ab3f88e6f">Diprivan (teto 4 mg/kg/h na UTI)</a> · <a href="https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=820eadcb-1230-4b17-a652-e69b52b3c12f">nitroprussiato (DailyMed)</a> · <a href="https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9925234">texto da bula Vasostrict (vasopressina)</a> · <a href="https://doi.org/10.1001/jama.2012.304">Jakob 2012 (MIDEX/PRODEX)</a></li>
 <li>Noradrenalina em dose alta: <a href="https://doi.org/10.1186/s13613-017-0261-x">Auchet 2017</a> (corte > 1 mcg/kg/min) · <a href="https://doi.org/10.1186/s13054-018-2144-4">Nandhabalan 2018</a> (refratário) · <a href="https://doi.org/10.1186/s13054-024-05011-0">Kattan 2024</a> (sal × base muda o prognóstico estimado)</li>
 <li>Lista de medicamentos padronizados do HRR (CFT, 13/03/2025) · <a href="https://bula.com.br/efortil">Bula Efortil</a> · <a href="https://guiafarmaceutico.hsl.org.br/Paginas/DANTROLENO.aspx">Guia HSL — dantroleno</a> · <a href="https://www.fresenius-kabi.com/content/dam/fresenius-kabi/br/documents/bulas/medicamentos/Haloperidol%20-%20Bula%20Profissional%20da%20Sa%C3%BAde.pdf.coredownload.inline.pdf">Bula haloperidol</a></li>
 <li><a href="https://www.pfizermedical.com/quelicin/dosage-admin">Bula Quelicin (suxametônio) — infusão</a> · <a href="https://cima.aemps.es/cima/pdfs/ft/70301/FT_70301.pdf">Ficha técnica Sufenta (AEMPS)</a> · <a href="https://www.bulas.med.br/p/bulas-de-medicamentos/bula/2251/cedilanide.htm">Bula Cedilanide</a></li>
