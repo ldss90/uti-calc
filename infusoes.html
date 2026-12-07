@@ -240,19 +240,19 @@ const D=[
  bol:[{t:"IOT",d:[0.4,0.5],u:"mg/kg",c:10,cu:"mg"}],
  cui:["Libera histamina (hipotensão, broncoespasmo em bolus rápido).","Laudanosina (convulsivante) acumula em infusão prolongada.","Sedação profunda obrigatória; monitorar TOF."]},
 /* ---------- DVA ---------- */
-{sec:"dva",cor:"vio",nome:"Noradrenalina",apr:"hemitartarato 2 mg/mL (= 1 mg/mL base) · amp 4 mL",
- uso:"<em>Choque séptico</em> (vasopressor de 1ª linha, SSC 2021), choque distributivo e cardiogênico com hipotensão. Alvo inicial PAM ≥ 65 mmHg.",
- dil:{sol:"2 amp (8 mL = 16 mg sal = 8 mg base)",solv:"SG 5% 92 mL",vol:100,conc:80,cu:"mcg",tipo:"inst",extra:"80 mcg/mL base · 160 mcg/mL sal"},
- opts:[{lab:"dose em base"},{lab:"dose em sal",conc:160}],
+{sec:"dva",cor:"vio",nome:"Noradrenalina",apr:"hemitartarato 2 mg/mL (= 1 mg/mL de base) · amp 4 mL = 8 mg de sal = 4 mg de base",
+ uso:"<em>Choque séptico</em> (vasopressor de 1ª linha, SSC 2021), choque distributivo e cardiogênico com hipotensão. Alvo inicial PAM ≥ 65 mmHg. Diluição concentrada para dose alta ou restrição de volume.",
+ amp:{ml:4,sal:8,base:4},
+ dils:[{lab:"2 amp / 100 mL",n:2,solv:"SG 5% 92 mL",vol:100,tipo:"inst"},
+  {lab:"10 amp / 200 mL",n:10,solv:"SG 5% 160 mL",vol:200,tipo:"inst"},
+  {lab:"Outra",livre:true,n:4,vol:250}],
+ opts:[{lab:"dose digitada em base"},{lab:"dose digitada em sal"}],
  inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.1},
- cui:["Acesso central preferencial; periférico em veia calibrosa por curto prazo, vigiando extravasamento.","Isquemia digital/mesentérica e arritmias em doses altas.","Associar vasopressina quando nora em 0,25–0,5 mcg/kg/min (SSC)."],
- alerta:"Hemitartarato 2 mg/mL = 1 mg/mL de base (bula). Doses de diretriz (SSC, AHA) são em base. Se a prescrição local estiver em sal, use o seletor: a vazão muda 2×."},
-{sec:"dva",cor:"vio",nome:"Noradrenalina concentrada",apr:"hemitartarato 2 mg/mL (= 1 mg/mL base) · amp 4 mL",
- uso:"<em>Choque com dose alta</em> de vasopressor ou <em>restrição de volume</em>.",
- dil:{sol:"10 amp (40 mL = 80 mg sal = 40 mg base)",solv:"SG 5% 160 mL",vol:200,conc:200,cu:"mcg",tipo:"inst",extra:"200 mcg/mL base · 400 mcg/mL sal"},
- opts:[{lab:"dose em base"},{lab:"dose em sal",conc:400}],
- inf:{u:"mcg/kg/min",min:0.01,max:1,def:0.3},
- cui:["Somente acesso central.","Troca de seringa/bolsa sem interrupção (bomba em paralelo)."]},
+ niv:[[0.25,"0,25–0,5: SSC 2021 sugere associar vasopressina 0,03 UI/min; hidrocortisona se ≥ 0,25 por ≥ 4 h"],
+  [0.5,"0,5–1: dose alta (os estudos usam cortes de 0,5 a 1)"],
+  [1,"≥ 1: choque refratário na maioria das definições; mortalidade alta nas séries. Diretriz não fixa dose máxima"]],
+ cui:["Acesso central preferencial; periférico em veia calibrosa por curto prazo, vigiando extravasamento.","Diluição de 10 amp (200 mcg/mL): somente acesso central; troca de bolsa sem interrupção (bomba em paralelo).","Isquemia digital/mesentérica e arritmias em doses altas."],
+ alerta:"Ampola sempre de hemitartarato: 1 amp = 8 mg de sal = 4 mg de base. Há fabricante cujo rótulo traz só o sal. Diretrizes e estudos de dose (SSC) usam base; dose em sal dobra o número. A faixa e os níveis acima são sempre em base, qualquer que seja o seletor."},
 {sec:"dva",cor:"vio",nome:"Vasopressina",apr:"20 UI/mL · amp 1 mL",
  uso:"<em>Choque séptico</em>: 2º vasopressor para poupar noradrenalina. Choque vasoplégico. Não é mais recomendada na PCR.",
  dil:{sol:"1 amp (20 UI)",solv:"SF 0,9% 99 mL",vol:100,conc:0.2,cu:"UI",tipo:"sug",extra:"0,2 UI/mL"},
@@ -456,7 +456,7 @@ const D=[
 ];
 
 const $=s=>document.querySelector(s);
-const sel={},doseV={},modo={},bsel={},bdose={};let tab=SECS[0][0];
+const sel={},doseV={},modo={},bsel={},bdose={},dsel={},lv={};let tab=SECS[0][0];
 function r(n,d){if(d===undefined)d=Math.abs(n)<10?(Math.abs(n)<1?2:1):1;return Number(n).toLocaleString("pt-BR",{minimumFractionDigits:0,maximumFractionDigits:d})}
 function W(){const v=parseFloat(($("#w").value||"").replace(",","."));return v>0?v:0}
 /* quantidade por hora na unidade de massa da concentração */
@@ -466,6 +466,15 @@ function perHour(d,u,w){switch(u){
 function mlh(d,u,w,conc,cu){let[a,au]=perHour(d,u,w);if(au==="mcg"&&cu==="mg")a/=1000;if(au==="mg"&&cu==="mcg")a*=1000;return a/conc}
 const needsW=u=>u.includes("/kg");
 function dilOf(i){const x=D[i];return x.opts?Object.assign({},x.dil,x.opts[sel[i]||0]):x.dil}
+function dilsOf(i){const x=D[i],a=x.amp,k=dsel[i]||0,p=x.dils[k],L=lv[i]||{};
+ const n=p.livre?parseFloat(String(L.n??p.n).replace(",",".")):p.n,vol=p.livre?parseFloat(String(L.vol??p.vol).replace(",",".")):p.vol;
+ const ok=n>0&&vol>0&&vol>=n*a.ml,cb=ok?n*a.base*1000/vol:0;
+ return{k,p,n,vol,ok,cb,cs:cb*a.sal/a.base,tipo:p.livre?"sug":p.tipo,
+  sol:n>0?`${r(n)} amp (${r(n*a.ml)} mL) = ${r(n*a.sal)} mg de sal = ${r(n*a.base)} mg de base`:"—",
+  solv:p.livre?(ok?`SG 5% ${r(vol-n*a.ml)} mL`:"volume final menor que o das ampolas"):p.solv}}
+function dilsBox(i){const z=dilsOf(i);return`<dt>Soluto</dt><dd>${z.sol}</dd><dt>Solvente</dt><dd>${z.solv}</dd><dt>Volume</dt><dd>${z.ok?r(z.vol,0)+" mL":"—"}</dd>
+  <dt>Conc.</dt><dd>${z.ok?`${r(z.cb,3)} mcg/mL de base · ${r(z.cs,3)} mcg/mL de sal`:"—"}</dd>
+  <dt>Origem</dt><dd><span class="tag ${z.tipo==="sug"?"t-sug":"t-inst"}">${z.tipo==="inst"?"Padrão":"Livre"}</span></dd>`}
 function modeOf(i){const x=D[i];if(!x.inf)return x.bol?"bol":"";if(!x.bol)return"inf";return modo[i]||(x.pri==="bol"?"bol":"inf")}
 const lo=b=>Array.isArray(b.d)?b.d[0]:b.d;
 
@@ -483,13 +492,16 @@ function card(x,i){const w=W(),m=modeOf(i);const dl=m==="bol"&&x.bp?x.bp:dilOf(i
  <div class="lab c-${x.cor}"><b>${x.nome}</b><small>${x.apr}</small></div><div class="body">
  <div class="uso">${x.uso}</div>`;
  const segM=x.inf&&x.bol?`<div class="seg" role="group" aria-label="Modo">${[["bol","Bolus"],["inf","Infusão"]].map(([k,n])=>`<button type="button" data-m="${k}" data-i="${i}" aria-pressed="${m===k}">${n}</button>`).join("")}</div>`:"";
- if(m==="inf"){const f=x.inf,oH=x.opts?`<div class="seg ind" role="group" aria-label="Opção">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" data-i="${i}" aria-pressed="${(sel[i]||0)===k}">${o.lab}</button>`).join("")}</div>`:"";h+=`<div class="calc">${segM||oH?`<div class="sel">${segM}${oH}</div>`:""}<div class="in"><label for="d${i}">Dose</label><div><input id="d${i}" type="number" step="any" min="0" value="${doseV[i]??f.def}" data-i="${i}"><span class="u">${f.u}</span></div></div>
+ if(m==="inf"){const f=x.inf,oH=x.opts?`<div class="seg ind" role="group" aria-label="Opção">${x.opts.map((o,k)=>`<button type="button" data-o="${k}" data-i="${i}" aria-pressed="${(sel[i]||0)===k}">${o.lab}</button>`).join("")}</div>`:"";let dH="",lH="";if(x.dils){const k=dsel[i]||0,p=x.dils[k],L=lv[i]||{};
+  dH=`<div class="seg ind" role="group" aria-label="Diluição">${x.dils.map((o,j)=>`<button type="button" data-d="${j}" data-i="${i}" aria-pressed="${k===j}">${o.lab}</button>`).join("")}</div>`;
+  if(p.livre)lH=`<div class="in"><label for="n${i}">Ampolas</label><div><input id="n${i}" class="lv" data-f="n" type="number" step="any" min="0" value="${L.n??p.n}" data-i="${i}"><span class="u">amp</span></div></div><div class="in"><label for="v${i}">Volume final</label><div><input id="v${i}" class="lv" data-f="vol" type="number" step="any" min="0" value="${L.vol??p.vol}" data-i="${i}"><span class="u">mL</span></div></div>`}
+  h+=`<div class="calc">${segM||oH||dH?`<div class="sel">${segM}${dH}${oH}</div>`:""}${lH}<div class="in"><label for="d${i}">Dose</label><div><input id="d${i}" type="number" step="any" min="0" value="${doseV[i]??f.def}" data-i="${i}"><span class="u">${f.u}</span></div></div>
   <div class="out" id="o${i}"></div></div>`}
  if(m==="bol"){const k=bsel[i]||0,b=x.bol[k];h+=`<div class="calc"><div class="sel">${segM}
   ${x.bol.length>1?`<div class="seg ind" role="group" aria-label="Indicação">${x.bol.map((o,j)=>`<button type="button" data-b="${j}" data-i="${i}" aria-pressed="${k===j}">${o.t}</button>`).join("")}</div>`:`<label>${b.t}</label>`}</div><div class="in">
   <label for="d${i}">Dose</label><div><input id="d${i}" class="bd" type="number" step="any" min="0" value="${bdose[i+"_"+k]??lo(b)}" data-i="${i}"><span class="u">${b.u}</span></div></div>
   <div class="out" id="o${i}"></div></div>`}
- h+=`<dl class="dil"><dt>Soluto</dt><dd>${dl.sol}</dd>${dl.solv?`<dt>Solvente</dt><dd>${dl.solv}</dd>`:""}${dl.vol?`<dt>Volume</dt><dd>${r(dl.vol,0)} mL</dd>`:""}
+ if(x.dils)h+=`<dl class="dil" id="dl${i}">${dilsBox(i)}</dl>`;else h+=`<dl class="dil"><dt>Soluto</dt><dd>${dl.sol}</dd>${dl.solv?`<dt>Solvente</dt><dd>${dl.solv}</dd>`:""}${dl.vol?`<dt>Volume</dt><dd>${r(dl.vol,0)} mL</dd>`:""}
   ${dl.conc&&!dl.extra?`<dt>Conc.</dt><dd>${r(dl.conc,3)} ${dl.cu}/mL</dd>`:""}${dl.extra?`<dt>Conc.</dt><dd>${dl.extra}</dd>`:""}
   <dt>Origem</dt><dd><span class="tag ${dl.tipo==="sug"?"t-sug":"t-inst"}">${dl.tipo==="inst"?"Padrão":dl.tipo==="bula"?"Bula":"Sugestão"}</span></dd></dl>`;
  if((x.bol&&m==="inf")||x.esq)h+=`<div><p class="k">Bolus e esquemas</p><ul class="lines" id="b${i}"></ul></div>`;
@@ -511,7 +523,17 @@ function bolOut(x,i,w){const k=bsel[i]||0,b=x.bol[k],per=b.u.includes("/kg"),uni
  o.innerHTML=s}
 function update(i){const x=D[i],w=W(),m=modeOf(i);
  if(m==="bol")bolOut(x,i,w);
- if(m==="inf"){const f=x.inf,dl=dilOf(i),conc=dl.conc,d=parseFloat(document.getElementById("d"+i).value);
+ if(m==="inf"&&x.dils){const f=x.inf,a=x.amp,z=dilsOf(i),o=document.getElementById("o"+i),q=a.sal/a.base;
+  document.getElementById("dl"+i).innerHTML=dilsBox(i);
+  const d=parseFloat(document.getElementById("d"+i).value),dB=(sel[i]||0)===1?d/q:d;
+  if(!(d>=0)||!w||!z.ok)o.innerHTML=`<div class="v">—</div><div class="r">${z.ok?"informe peso e dose":"confira ampolas e volume"}</div>`;
+  else{let s=`<div class="v">${r(mlh(dB,f.u,w,z.cb,"mcg"))} <small>mL/h</small></div>`;
+   s+=`<div class="r">${r(dB,3)} ${f.u} de base = ${r(dB*q,3)} de sal</div><div class="r">${r(dB*w)} mcg/min de base</div>`;
+   s+=`<div class="r">faixa ${r(f.min)}–${r(f.max)} (base): ${r(mlh(f.min,f.u,w,z.cb,"mcg"))}–${r(mlh(f.max,f.u,w,z.cb,"mcg"))} mL/h</div>`;
+   let nv="";x.niv.forEach(([c,t])=>{if(dB>=c-1e-9)nv=t});if(dB<f.min*0.9999)nv="abaixo da faixa usual";
+   if(nv)s+=`<div class="r"><b>${nv}</b></div>`;
+   o.innerHTML=s}}
+ else if(m==="inf"){const f=x.inf,dl=dilOf(i),conc=dl.conc,d=parseFloat(document.getElementById("d"+i).value);
   const o=document.getElementById("o"+i);
   if(!(d>=0)||(needsW(f.u)&&!w)){o.innerHTML=`<div class="v">—</div><div class="r">informe ${needsW(f.u)?"peso e ":""}dose</div>`;}
   else{const v=mlh(d,f.u,w,conc,dl.cu);let s=`<div class="v">${r(v)} <small>mL/h</small></div>`;
@@ -538,11 +560,11 @@ function build(){$("#nav").setAttribute("role","tablist");
 const h0=location.hash.slice(1);if(SECS.some(([k])=>k===h0))tab=h0;
 build();
 $("#w").addEventListener("input",()=>D.forEach((_,i)=>update(i)));
-document.addEventListener("input",e=>{if(e.target.matches(".calc input")){const i=+e.target.dataset.i;if(e.target.classList.contains("bd"))bdose[i+"_"+(bsel[i]||0)]=e.target.value;else doseV[i]=e.target.value;update(i)}});
+document.addEventListener("input",e=>{if(e.target.matches(".calc input")){const i=+e.target.dataset.i;if(e.target.classList.contains("lv")){lv[i]=Object.assign({},lv[i],{[e.target.dataset.f]:e.target.value});update(i);return}if(e.target.classList.contains("bd"))bdose[i+"_"+(bsel[i]||0)]=e.target.value;else doseV[i]=e.target.value;update(i)}});
 document.addEventListener("click",e=>{
  const t=e.target.closest("#nav button");if(t){tab=t.dataset.t;$("#q").value="";view();window.scrollTo(0,0);return}
  const b=e.target.closest(".seg button");if(!b)return;const i=+b.dataset.i;
- if(b.dataset.m)modo[i]=b.dataset.m;else if(b.dataset.b)bsel[i]=+b.dataset.b;else sel[i]=+b.dataset.o;
+ if(b.dataset.m)modo[i]=b.dataset.m;else if(b.dataset.b)bsel[i]=+b.dataset.b;else if(b.dataset.d)dsel[i]=+b.dataset.d;else sel[i]=+b.dataset.o;
  const el=document.querySelector(`.card[data-i="${i}"]`);el.outerHTML=card(D[i],i);update(i)});
 $("#q").addEventListener("input",view);
 
@@ -555,7 +577,8 @@ $("#foot").innerHTML=`<p><b>Fontes consultadas.</b> Doses de referência; a deci
 <li><a href="https://doi.org/10.5698/1535-7597-16.1.48">American Epilepsy Society 2016 — EME convulsivo</a></li>
 <li><a href="https://doi.org/10.1161/STR.0000000000000211">AHA/ASA 2019 — AVC isquêmico agudo</a></li>
 <li><a href="https://doi.org/10.1093/eurheartj/ehz405">ESC 2019 — embolia pulmonar</a></li>
-<li><a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf">InCor — alerta de farmacovigilância: norepinefrina sal × base</a></li>
+<li><a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-001-V00.pdf">InCor — alerta de farmacovigilância: norepinefrina sal × base</a> · <a href="https://www.incor.usp.br/onadocs/SFARM/SFARM-AFV-003-V00.pdf">alerta 3: rótulo só com o sal</a> · <a href="https://www.bulas.med.br/p/substancias/substancia/bula/1400605/Noradrem.html">Bula Noradrem (hemitartarato 2 mg/mL)</a></li>
+<li>Noradrenalina em dose alta: <a href="https://doi.org/10.1186/s13613-017-0261-x">Auchet 2017</a> (corte > 1 mcg/kg/min) · <a href="https://doi.org/10.1186/s13054-018-2144-4">Nandhabalan 2018</a> (refratário) · <a href="https://doi.org/10.1186/s13054-024-05011-0">Kattan 2024</a> (sal × base muda o prognóstico estimado)</li>
 <li>Lista de medicamentos padronizados do HRR (CFT, 13/03/2025) · <a href="https://bula.com.br/efortil">Bula Efortil</a> · <a href="https://guiafarmaceutico.hsl.org.br/Paginas/DANTROLENO.aspx">Guia HSL — dantroleno</a> · <a href="https://www.fresenius-kabi.com/content/dam/fresenius-kabi/br/documents/bulas/medicamentos/Haloperidol%20-%20Bula%20Profissional%20da%20Sa%C3%BAde.pdf.coredownload.inline.pdf">Bula haloperidol</a></li>
 <li><a href="https://www.pfizermedical.com/quelicin/dosage-admin">Bula Quelicin (suxametônio) — infusão</a> · <a href="https://cima.aemps.es/cima/pdfs/ft/70301/FT_70301.pdf">Ficha técnica Sufenta (AEMPS)</a> · <a href="https://www.bulas.med.br/p/bulas-de-medicamentos/bula/2251/cedilanide.htm">Bula Cedilanide</a></li>
 <li><a href="https://cristalia.com.br/produto/191/bula-profissional">Bula Fenital (fenitoína)</a> · <a href="https://www.cristalia.com.br/produto/215/bula-profissional">Bula fenobarbital sódico</a> · <a href="https://guiafarmaceutico.hsl.org.br/fenobarbital">Guia farmacêutico HSL</a></li></ol>`;
